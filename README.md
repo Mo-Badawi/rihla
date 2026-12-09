@@ -1,0 +1,115 @@
+# Rihla · رحلة
+
+**Your journey around the world, one city at a time.**
+
+Land, drop your bags at the hotel, open Rihla and tap **"Here we go! Let's start"**.
+Every place worth seeing is on the list, from famous icons to hidden gems only locals
+know. Check them off as you go. When every place is checked, the city is stamped as
+**complete** in your travel passport.
+
+First stop: **Istanbul**, with **80 places in 9 districts** (44 of them hidden gems, 20 must-sees).
+
+## Features
+
+| | |
+|---|---|
+| 🗺️ **Milestones** | World → Country → City → District → Place. Districts and cities "complete" with a celebration and a passport stamp. |
+| 💎 **Hidden gems** | Every place is tagged *Must-see* or *Hidden gem*, with an **insider tip**, time needed and entry info. |
+| 🧭 **Closest next stop** | Always suggests the nearest unvisited place: from your GPS, else your last check-in, else the city center. |
+| 🔀 **Smart route** | Orders every remaining place so you never cross the city twice (nearest-neighbour + 2-opt). This is the seed of the future maps feature. |
+| 🌍 **3 languages** | English, العربية (full right-to-left layout), Türkçe. Switch instantly, no restart. Defaults to the phone's language. |
+| 🌓 **Themes** | System / Light / Dark. |
+| 🔊 **Interactive** | Original sound effects (check, uncheck, district done, city fanfare, journey start), haptics, bouncy buttons, confetti. |
+| 📘 **Passport** | Stats, city stamps, 7 achievements, recent check-ins, your own notes ("memories") per place. |
+| 👤 **Accounts** | Sign up / sign in / forgot password, **skippable**. Works offline today and is backend-ready (see below). |
+
+## Run it
+
+You need Node 20+ and the **Expo Go** app on your phone.
+
+```bash
+npm install
+npx expo start          # scan the QR code with Expo Go (Android) or the Camera app (iOS)
+npx expo start --web    # or run it in a browser
+```
+
+Checks:
+
+```bash
+npm run typecheck
+npx eslint src
+```
+
+## Project layout
+
+```
+src/
+  app/                    ← screens (Expo Router: every file is a route)
+    welcome.tsx             language picker, sign up / sign in / skip
+    auth/sign-in.tsx        auth/sign-up.tsx
+    (tabs)/journey.tsx      home: "Here we go!", your world
+    (tabs)/passport.tsx     stats, stamps, achievements
+    (tabs)/settings.tsx     account, language, theme, sound
+    city/[id].tsx           the checklist: filters, districts, closest next, smart route
+    place/[id].tsx          details, insider tip, check-in, directions, your note
+  data/
+    types.ts                the data model
+    world.ts                countries & cities registry
+    cities/istanbul/        Istanbul: districts + 80 places in EN/AR/TR
+  services/
+    auth/                   AuthService interface, LocalAuthService, ApiAuthService
+    sync.ts                 progress sync (offline-first; no-op until the backend exists)
+    geo.ts                  distances, nearest place, route planner
+    feedback.ts             sound effects + haptics
+  store/                    settings, auth and progress state (persisted with AsyncStorage)
+  i18n/strings.ts           all UI text in 3 languages
+  components/               UI kit, place card, celebration, etc.
+scripts/generate-sounds.js  synthesises the sound effects (no licensing issues)
+```
+
+## Add a new city
+
+1. Create `src/data/cities/<city>/index.ts` exporting a `City` (see `istanbul/` as the template).
+   Every text field is `{ en, ar, tr }`, and every place needs `lat`/`lng`.
+2. Register it in `src/data/world.ts`: add it to `CITIES` and to its country's `cityIds`,
+   and remove it from `upcoming`.
+
+That's it. Progress, routes, celebrations and the passport pick it up automatically.
+A new country is just one more entry in `COUNTRIES`.
+
+## Connecting the backend (later)
+
+The app is **offline-first** and already talks to an `AuthService` interface.
+When the server is ready, create a `.env` file:
+
+```
+EXPO_PUBLIC_AUTH_PROVIDER=api
+EXPO_PUBLIC_API_URL=https://your-server.com/v1
+EXPO_PUBLIC_SYNC=true
+```
+
+and implement these endpoints (JSON):
+
+| Method | Path | Body | Returns |
+|---|---|---|---|
+| POST | `/auth/signup` | `{ name, email, password }` | `{ user, token }` (409 if email taken) |
+| POST | `/auth/signin` | `{ email, password }` | `{ user, token }` (401 if wrong) |
+| POST | `/auth/signout` | (Bearer token) | 204 |
+| GET | `/auth/me` | (Bearer token) | `{ user, token }` |
+| POST | `/auth/forgot` | `{ email }` | 204 |
+| GET | `/me/progress` | (Bearer token) | `ProgressState` |
+| PUT | `/me/progress` | `ProgressState` | 204 |
+
+`user` = `{ id, name, email, createdAt }`. `ProgressState` is defined in `src/store/progress.tsx`.
+Until then, `LocalAuthService` keeps accounts on the device only, so the whole flow can be
+used and tested today. It is not secure storage, so don't ship it as the real auth.
+
+## Roadmap
+
+- [x] Istanbul: 80 places, hidden gems, insider tips, 3 languages
+- [x] Closest-next-stop + smart route ordering
+- [ ] Interactive map with the tour drawn on it (`react-native-maps`; `planRoute()` already gives the order)
+- [ ] Walking/transit times from a routing API
+- [ ] More Turkish cities: Cappadocia, Bursa, Trabzon, Antalya, İzmir
+- [ ] Then the world 🌍
+- [ ] Backend: accounts + cloud sync, photos per check-in

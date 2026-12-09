@@ -1,25 +1,59 @@
 {
   "expo": {
-    "name": "rihla",
+    "name": "Rihla",
     "slug": "rihla",
+    "scheme": "rihla",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.rihla.app",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "Rihla uses your location to suggest the closest places to visit next."
+      }
     },
     "android": {
+      "package": "com.rihla.app",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0F4C5C",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ]
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-localization",
+        {
+          "supportsRTL": false
+        }
+      ],
+      "expo-audio",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Rihla uses your location to suggest the closest places to visit next."
+        }
+      ]
+    ],
+    "extra": {
+      "router": {}
+    },
+    "experiments": {
+      "typedRoutes": false
     }
   }
 }

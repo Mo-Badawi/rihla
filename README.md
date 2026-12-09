@@ -113,3 +113,9 @@ used and tested today. It is not secure storage, so don't ship it as the real au
 - [ ] More Turkish cities: Cappadocia, Bursa, Trabzon, Antalya, İzmir
 - [ ] Then the world 🌍
 - [ ] Backend: accounts + cloud sync, photos per check-in
+
+## Web version (GitHub Pages)
+
+Every push to `main` builds the web app and deploys it with GitHub Actions
+(`.github/workflows/pages.yml`) to **https://mo-badawi.github.io/rihla/**.
+The base path is set in `app.json` → `experiments.baseUrl`.

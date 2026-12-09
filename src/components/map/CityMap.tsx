@@ -1,0 +1,86 @@
+import { router } from 'expo-router';
+import { useMemo } from 'react';
+import type { City, Place } from '@/data/types';
+import { PLACES } from '@/data/world';
+import { planRoute, type LatLng } from '@/services/geo';
+import { useLocation } from '@/store/location';
+import { useProgress } from '@/store/progress';
+import { useSettings } from '@/store/settings';
+import { formatMinutes } from '../format';
+import RouteMap, { type MapPoint, type MapStart } from './RouteMap';
+
+/** Where the route starts: real GPS > last check-in > city center. */
+export function useRouteStart(city: City): { start: LatLng; kind: MapStart['kind'] } {
+  const { here } = useLocation();
+  const { lastVisitIn } = useProgress();
+  const lastId = lastVisitIn(city);
+  if (here) return { start: here, kind: 'here' };
+  if (lastId) return { start: PLACES[lastId], kind: 'last' };
+  return { start: city.center, kind: 'center' };
+}
+
+export function CityMap({
+  city,
+  places,
+  height,
+  fitKey,
+  focusId,
+  rounded = true,
+  bottomInset = 0,
+}: {
+  city: City;
+  /** Places to show (already filtered). Unvisited ones form the route. */
+  places: Place[];
+  height: number;
+  fitKey: string;
+  focusId?: string | null;
+  rounded?: boolean;
+  bottomInset?: number;
+}) {
+  const { t, l, isDark, isRTL } = useSettings();
+  const { visits } = useProgress();
+  const { start, kind } = useRouteStart(city);
+
+  const { points, route } = useMemo(() => {
+    const steps = planRoute(start, places.filter((p) => !visits[p.id]));
+    const order = new Map(steps.map((s, i) => [s.place.id, i + 1]));
+    const pts: MapPoint[] = places.map((p) => ({
+      id: p.id,
+      name: l(p.name),
+      sub: `${t(`cat_${p.category}`)} · ${formatMinutes(p.minutes, t)}`,
+      lat: p.lat,
+      lng: p.lng,
+      done: !!visits[p.id],
+      kind: p.gem ? 'gem' : p.must ? 'must' : 'normal',
+      order: order.get(p.id) ?? null,
+    }));
+    const line = steps.length ? [[start.lat, start.lng], ...steps.map((s) => [s.place.lat, s.place.lng])] : [];
+    return { points: pts, route: line };
+  }, [places, visits, start, l, t]);
+
+  const startProp = useMemo<MapStart>(() => ({ lat: start.lat, lng: start.lng, kind }), [start.lat, start.lng, kind]);
+
+  return (
+    <RouteMap
+      points={points}
+      route={route}
+      start={startProp}
+      dark={isDark}
+      rtl={isRTL}
+      openLabel={t('openPlace')}
+      youLabel={kind === 'here' ? t('youAreHere') : kind === 'last' ? t('lastCheckIn') : t('cityCenter')}
+      fitKey={`${fitKey}|${kind}`}
+      focusId={focusId ?? null}
+      height={height}
+      rounded={rounded}
+      bottomInset={bottomInset}
+      onOpenPlace={(id: string) => {
+        router.push(`/place/${id}`);
+      }}
+      dom={{
+        scrollEnabled: false,
+        style: { height, width: '100%', borderRadius: rounded ? 20 : 0, overflow: 'hidden', backgroundColor: 'transparent' },
+      }}
+    />
+  );
+}

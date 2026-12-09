@@ -163,7 +163,16 @@ export default function PlaceScreen() {
         <Txt>{l(place.tip)}</Txt>
       </Card>
 
-      <Button title={t('directions')} icon="map" kind="secondary" onPress={() => Linking.openURL(directionsUrl(place))} />
+      <Row gap={10}>
+        <Button
+          title={t('showOnMap')}
+          icon="location"
+          kind="secondary"
+          style={{ flex: 1 }}
+          onPress={() => router.push(`/map/${city.id}?focus=${place.id}`)}
+        />
+        <Button title={t('directions')} icon="navigate" kind="secondary" style={{ flex: 1 }} onPress={() => Linking.openURL(directionsUrl(place))} />
+      </Row>
 
       {visit && <NoteEditor key={place.id + visit.at} placeId={place.id} initial={visit.note ?? ''} />}
 

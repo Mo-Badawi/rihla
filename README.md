@@ -16,7 +16,8 @@ First stop: **Istanbul**, with **80 places in 9 districts** (44 of them hidden g
 | 🗺️ **Milestones** | World → Country → City → District → Place. Districts and cities "complete" with a celebration and a passport stamp. |
 | 💎 **Hidden gems** | Every place is tagged *Must-see* or *Hidden gem*, with an **insider tip**, time needed and entry info. |
 | 🧭 **Closest next stop** | Always suggests the nearest unvisited place: from your GPS, else your last check-in, else the city center. |
-| 🔀 **Smart route** | Orders every remaining place so you never cross the city twice (nearest-neighbour + 2-opt). This is the seed of the future maps feature. |
+| 🔀 **Smart route** | Orders every remaining place so you never cross the city twice (nearest-neighbour + 2-opt). |
+| 🗺️ **Map** | Interactive map with the whole route drawn on it: numbered stops, next stop highlighted, visited places in green, "you are here" dot, full-screen mode, *Show on map* from any place. Leaflet + OpenStreetMap/CARTO tiles, no API key. Light & dark tiles. |
 | 🌍 **3 languages** | English, العربية (full right-to-left layout), Türkçe. Switch instantly, no restart. Defaults to the phone's language. |
 | 🌓 **Themes** | System / Light / Dark. |
 | 🔊 **Interactive** | Original sound effects (check, uncheck, district done, city fanfare, journey start), haptics, bouncy buttons, confetti. |
@@ -52,6 +53,7 @@ src/
     (tabs)/settings.tsx     account, language, theme, sound
     city/[id].tsx           the checklist: filters, districts, closest next, smart route
     place/[id].tsx          details, insider tip, check-in, directions, your note
+    map/[id].tsx            full-screen map with the route
   data/
     types.ts                the data model
     world.ts                countries & cities registry
@@ -60,6 +62,7 @@ src/
     auth/                   AuthService interface, LocalAuthService, ApiAuthService
     sync.ts                 progress sync (offline-first; no-op until the backend exists)
     geo.ts                  distances, nearest place, route planner
+  components/map/           RouteMap (Leaflet, Expo DOM component) + CityMap wrapper
     feedback.ts             sound effects + haptics
   store/                    settings, auth and progress state (persisted with AsyncStorage)
   i18n/strings.ts           all UI text in 3 languages
@@ -108,7 +111,7 @@ used and tested today. It is not secure storage, so don't ship it as the real au
 
 - [x] Istanbul: 80 places, hidden gems, insider tips, 3 languages
 - [x] Closest-next-stop + smart route ordering
-- [ ] Interactive map with the tour drawn on it (`react-native-maps`; `planRoute()` already gives the order)
+- [x] Interactive map with the tour drawn on it
 - [ ] Walking/transit times from a routing API
 - [ ] More Turkish cities: Cappadocia, Bursa, Trabzon, Antalya, İzmir
 - [ ] Then the world 🌍

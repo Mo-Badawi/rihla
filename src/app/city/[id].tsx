@@ -1,20 +1,21 @@
-import * as Location from 'expo-location';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, TextInput, View, type TextStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CityMap } from '@/components/map/CityMap';
 import { CheckButton, PlaceCard } from '@/components/PlaceCard';
 import { Screen } from '@/components/Screen';
-import { Bouncy, Card, Chip, Icon, ProgressBar, ProgressRing, Row, Segmented, Txt } from '@/components/ui';
+import { Bouncy, Button, Card, Chip, Icon, ProgressBar, ProgressRing, Row, Segmented, Txt } from '@/components/ui';
 import type { Place } from '@/data/types';
 import { CITIES, PLACES } from '@/data/world';
 import { formatDistance, nearest, planRoute, type LatLng } from '@/services/geo';
+import { useLocation } from '@/store/location';
 import { useProgress } from '@/store/progress';
 import { useSettings } from '@/store/settings';
 
 type Filter = 'all' | 'gems' | 'must' | 'todo' | 'done';
-type View_ = 'districts' | 'route';
+type View_ = 'districts' | 'route' | 'map';
 
 export default function CityScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -27,9 +28,7 @@ export default function CityScreen() {
   const [view, setView] = useState<View_>('districts');
   const [query, setQuery] = useState('');
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
-  const [here, setHere] = useState<LatLng | null>(null);
-  const [locating, setLocating] = useState(false);
-  const [locMsg, setLocMsg] = useState('');
+  const { here, locating, denied, locate } = useLocation();
 
   const filtered = useMemo(() => {
     if (!city) return [];
@@ -65,23 +64,7 @@ export default function CityScreen() {
 
   const routeKm = route.reduce((s, r) => s + r.legKm, 0);
 
-  const locate = async () => {
-    setLocating(true);
-    setLocMsg('');
-    try {
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== 'granted') {
-        setLocMsg(t('locationDenied'));
-        return;
-      }
-      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-      setHere({ lat: pos.coords.latitude, lng: pos.coords.longitude });
-    } catch {
-      setLocMsg(t('locationDenied'));
-    } finally {
-      setLocating(false);
-    }
-  };
+  const locMsg = denied ? t('locationDenied') : '';
 
   const header = (
     <LinearGradient
@@ -187,6 +170,7 @@ export default function CityScreen() {
         options={[
           { value: 'districts', label: t('byDistrict'), icon: 'grid' },
           { value: 'route', label: t('smartRoute'), icon: 'git-branch' },
+          { value: 'map', label: t('map'), icon: 'map' },
         ]}
       />
 
@@ -239,9 +223,43 @@ export default function CityScreen() {
           ))}
         </View>
       )}
+      {view === 'map' && filtered.length > 0 && (
+        <View style={{ gap: 10 }}>
+          <CityMap city={city} places={filtered} height={460} fitKey={`${filter}|${query}`} />
+          <Row gap={12} style={{ flexWrap: 'wrap' }}>
+            <Legend color={colors.accent} label={t('legendNext')} ring />
+            <Legend color="#0F4C5C" label={t('legendStop')} />
+            <Legend color={colors.gem} label={t('gem')} />
+            <Legend color="#D97706" label={t('must')} />
+            <Legend color={colors.success} label={t('visited')} />
+          </Row>
+          <Txt variant="small" dim>{t('mapNote')}</Txt>
+          <Button title={t('fullScreen')} icon="expand" kind="secondary" onPress={() => router.push(`/map/${city.id}`)} />
+        </View>
+      )}
+
       {view === 'route' && route.length === 0 && filtered.length > 0 && (
         <Txt dim center style={{ paddingVertical: 24 }}>{t('allVisited')}</Txt>
       )}
     </Screen>
+  );
+}
+
+function Legend({ color, label, ring }: { color: string; label: string; ring?: boolean }) {
+  const { colors } = useSettings();
+  return (
+    <Row gap={6}>
+      <View
+        style={{
+          width: 12,
+          height: 12,
+          borderRadius: 6,
+          backgroundColor: ring ? '#0F4C5C' : color,
+          borderWidth: ring ? 3 : 0,
+          borderColor: color,
+        }}
+      />
+      <Txt variant="small" color={colors.textDim}>{label}</Txt>
+    </Row>
   );
 }

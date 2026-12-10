@@ -17,7 +17,7 @@ First stop: **Istanbul**, with **80 places in 9 districts** (44 of them hidden g
 | 💎 **Hidden gems** | Every place is tagged *Must-see* or *Hidden gem*, with an **insider tip**, time needed and entry info. |
 | 🧭 **Closest next stop** | Always suggests the nearest unvisited place: from your GPS, else your last check-in, else the city center. |
 | 🔀 **Smart route** | Orders every remaining place so you never cross the city twice (nearest-neighbour + 2-opt). |
-| 🗺️ **Map** | Interactive map with the whole route drawn on it: numbered stops, next stop highlighted, visited places in green, "you are here" dot, full-screen mode, *Show on map* from any place. Leaflet + OpenStreetMap/CARTO tiles, no API key. Light & dark tiles. |
+| 🗺️ **Map** | Interactive map with the whole route drawn on it: numbered stops, next stop highlighted, visited places in green, "you are here" dot, full-screen mode, *Show on map* from any place. Leaflet + OpenStreetMap tiles, no API key needed. Light & dark. Optional CARTO styles with a free key (see below). |
 | 🌍 **3 languages** | English, العربية (full right-to-left layout), Türkçe. Switch instantly, no restart. Defaults to the phone's language. |
 | 🌓 **Themes** | System / Light / Dark. |
 | 🔊 **Interactive** | Original sound effects (check, uncheck, district done, city fanfare, journey start), haptics, bouncy buttons, confetti. |
@@ -116,6 +116,14 @@ used and tested today. It is not secure storage, so don't ship it as the real au
 - [ ] More Turkish cities: Cappadocia, Bursa, Trabzon, Antalya, İzmir
 - [ ] Then the world 🌍
 - [ ] Backend: accounts + cloud sync, photos per check-in
+
+## Map tiles
+
+By default the map uses OpenStreetMap tiles, which need no key.
+For the CARTO "Voyager" and dark styles, get a free key at https://carto.com/basemaps/apikey and:
+
+- **Locally:** put `EXPO_PUBLIC_CARTO_KEY=your-key` in a `.env` file.
+- **GitHub Pages:** add a repository secret named `CARTO_KEY` (Settings → Secrets and variables → Actions), then re-run the deploy.
 
 ## Web version (GitHub Pages)
 

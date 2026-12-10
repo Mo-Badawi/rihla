@@ -1,7 +1,8 @@
 'use dom';
 
 /**
- * Interactive map (Leaflet + OpenStreetMap/CARTO tiles, no API key).
+ * Interactive map (Leaflet). Tiles: OpenStreetMap (no key needed), or CARTO
+ * when a CARTO basemaps key is configured (EXPO_PUBLIC_CARTO_KEY).
  *
  * This is an Expo DOM component: on iOS/Android it runs inside a WebView,
  * on the web it renders directly. Props must be JSON-serialisable, except
@@ -48,16 +49,32 @@ interface Props {
   rounded?: boolean;
   /** Space kept free at the bottom (e.g. for a floating card), in px. */
   bottomInset?: number;
+  /** Optional CARTO basemaps key; without it OpenStreetMap tiles are used. */
+  cartoKey?: string;
   onOpenPlace: (id: string) => void;
   dom?: DOMProps;
 }
 
-const TILES = {
-  light: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',
-  dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',
-};
-const ATTRIBUTION =
-  '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
+const OSM_ATTRIBUTION = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+
+/** CARTO raster tiles need a key since 2026; without one we use OpenStreetMap. */
+function tileSource(dark: boolean, cartoKey?: string) {
+  if (cartoKey) {
+    const style = dark ? 'dark_all' : 'rastertiles/voyager';
+    return {
+      url: `https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png?key=${encodeURIComponent(cartoKey)}`,
+      attribution: `${OSM_ATTRIBUTION} &copy; <a href="https://carto.com/attributions">CARTO</a>`,
+      subdomains: 'abcd',
+      filterDark: false,
+    };
+  }
+  return {
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    attribution: OSM_ATTRIBUTION,
+    subdomains: '',
+    filterDark: dark,
+  };
+}
 
 const esc = (s: string) =>
   s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
@@ -81,6 +98,7 @@ html, body { margin: 0; padding: 0; height: 100%; background: transparent; }
 .rm-pop small { color: #6B7280; }
 .rm-pop button { margin-top: 8px; width: 100%; border: 0; border-radius: 10px; padding: 8px 10px;
   background: #E36414; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
+.rm-filter .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6); }
 .rm-dark .leaflet-popup-content-wrapper, .rm-dark .leaflet-popup-tip { background: #141C26; color: #EEF2F6; }
 .rm-dark .rm-pop small { color: #93A1B2; }
 .rm-dark .leaflet-control-zoom a { background: #141C26; color: #EEF2F6; border-color: #263241; }
@@ -89,7 +107,7 @@ html, body { margin: 0; padding: 0; height: 100%; background: transparent; }
 `;
 
 export default function RouteMap(props: Props) {
-  const { points, route, start, dark, rtl, openLabel, youLabel, fitKey, focusId, height, rounded = true, bottomInset = 0, onOpenPlace } = props;
+  const { points, route, start, dark, rtl, openLabel, youLabel, fitKey, focusId, height, rounded = true, bottomInset = 0, cartoKey, onOpenPlace } = props;
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<L.Map | null>(null);
   const tiles = useRef<L.TileLayer | null>(null);
@@ -156,13 +174,14 @@ export default function RouteMap(props: Props) {
     const m = map.current;
     if (!m) return;
     tiles.current?.remove();
-    tiles.current = L.tileLayer(dark ? TILES.dark : TILES.light, {
-      attribution: ATTRIBUTION,
-      subdomains: 'abcd',
+    const src = tileSource(dark, cartoKey);
+    tiles.current = L.tileLayer(src.url, {
+      attribution: src.attribution,
+      ...(src.subdomains ? { subdomains: src.subdomains } : {}),
       maxZoom: 19,
-      detectRetina: true,
+      detectRetina: !!cartoKey,
     }).addTo(m);
-  }, [dark]);
+  }, [dark, cartoKey]);
 
   // Markers + route line.
   useEffect(() => {
@@ -236,7 +255,7 @@ export default function RouteMap(props: Props) {
   }, [focusId, points]);
 
   return (
-    <div className={`rm-wrap${dark ? ' rm-dark' : ''}`} style={{ height, borderRadius: rounded ? 20 : 0 }}>
+    <div className={`rm-wrap${dark ? ' rm-dark' : ''}${dark && !cartoKey ? ' rm-filter' : ''}`} style={{ height, borderRadius: rounded ? 20 : 0 }}>
       <style>{CSS + (bottomInset ? `.rm-wrap .leaflet-bottom{bottom:${bottomInset}px}` : '')}</style>
       <div ref={el} style={{ width: '100%', height: '100%' }} />
     </div>

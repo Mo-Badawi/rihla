@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useMemo } from 'react';
 import type { City, Place } from '@/data/types';
+import { CONFIG } from '@/config';
 import { PLACES } from '@/data/world';
 import { planRoute, type LatLng } from '@/services/geo';
 import { useLocation } from '@/store/location';
@@ -74,6 +75,7 @@ export function CityMap({
       height={height}
       rounded={rounded}
       bottomInset={bottomInset}
+      cartoKey={CONFIG.CARTO_KEY}
       onOpenPlace={(id: string) => {
         router.push(`/place/${id}`);
       }}

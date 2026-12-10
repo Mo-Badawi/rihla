@@ -26,6 +26,10 @@ jobs:
       - run: npm ci
       - run: npx tsc --noEmit
       - run: npx expo export --platform web --output-dir dist
+        env:
+          # Optional: add a CARTO_KEY repository secret for CARTO map styles.
+          # Without it the map uses OpenStreetMap tiles (no key needed).
+          EXPO_PUBLIC_CARTO_KEY: ${{ secrets.CARTO_KEY }}
       # Deep links (e.g. /rihla/city/istanbul) fall back to the app
       - run: cp dist/index.html dist/404.html && touch dist/.nojekyll
       - uses: actions/upload-pages-artifact@v3

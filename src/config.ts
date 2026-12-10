@@ -12,4 +12,6 @@ export const CONFIG = {
   API_BASE_URL: process.env.EXPO_PUBLIC_API_URL ?? 'https://api.rihla.app/v1',
   /** Progress sync to the server (no-op until a backend exists). */
   SYNC_ENABLED: process.env.EXPO_PUBLIC_SYNC === 'true',
+  /** Optional CARTO basemaps key (free at carto.com/basemaps/apikey). Empty = OpenStreetMap tiles. */
+  CARTO_KEY: process.env.EXPO_PUBLIC_CARTO_KEY || undefined,
 };

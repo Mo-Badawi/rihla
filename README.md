@@ -7,7 +7,7 @@ Every place worth seeing is on the list, from famous icons to hidden gems only l
 know. Check them off as you go. When every place is checked, the city is stamped as
 **complete** in your travel passport.
 
-First stop: **Istanbul**, with **100 places in 9 districts** (57 of them hidden gems, 20 must-sees) and **50 things to do**.
+First stop: **Istanbul**, with **117 places in 12 districts** (71 of them hidden gems, 21 must-sees), from Silivri in the far west to Ağva in the far east, and **55 things to do**.
 
 ## Features
 
@@ -17,7 +17,7 @@ First stop: **Istanbul**, with **100 places in 9 districts** (57 of them hidden 
 | 💎 **Hidden gems** | Every place is tagged *Must-see* or *Hidden gem*, with an **insider tip**, time needed and entry info. |
 | 🧭 **Closest next stop** | Always suggests the nearest unvisited place: from your GPS, else your last check-in, else the city center. |
 | 🔀 **Smart route** | Orders every remaining place so you never cross the city twice (nearest-neighbour + 2-opt). |
-| 🪂 **Things to do** | 50 activities in 8 moods: action (skydiving, paragliding, zip lines, shooting range, karting…), water (diving, canoe, sailing, aquariums), nature & hiking, sports (traditional archery, climbing, skiing), family, workshops & food, calm and spiritual. Filters for kids, sunnah sports and in-city vs day trips. Halal-friendly: no bars, nightlife, gambling or mixed bathing. Bonus stamps that don't block finishing the city. |
+| 🪂 **Things to do** | 55 activities in 8 moods: action (skydiving, paragliding, zip lines, shooting range, karting…), water (diving, canoe, sailing, aquariums), nature & hiking, sports (traditional archery, climbing, skiing), family, workshops & food, calm and spiritual. Filters for kids, sunnah sports and in-city vs day trips. Halal-friendly: no bars, nightlife, gambling or mixed bathing. Bonus stamps that don't block finishing the city. |
 | 🗺️ **Map** | Interactive map with the whole route drawn on it: numbered stops, next stop highlighted, visited places in green, "you are here" dot, full-screen mode, *Show on map* from any place. Leaflet + OpenStreetMap tiles, no API key needed. Light & dark. Optional CARTO styles with a free key (see below). |
 | 🌍 **3 languages** | English, العربية (full right-to-left layout), Türkçe. Switch instantly, no restart. Defaults to the phone's language. |
 | 🌓 **Themes** | System / Light / Dark. |
@@ -58,7 +58,7 @@ src/
   data/
     types.ts                the data model
     world.ts                countries & cities registry
-    cities/istanbul/        Istanbul: districts, 100 places + 50 activities in EN/AR/TR
+    cities/istanbul/        Istanbul: 12 districts, 117 places + 55 activities in EN/AR/TR
   services/
     auth/                   AuthService interface, LocalAuthService, ApiAuthService
     sync.ts                 progress sync (offline-first; no-op until the backend exists)
@@ -110,8 +110,8 @@ used and tested today. It is not secure storage, so don't ship it as the real au
 
 ## Roadmap
 
-- [x] Istanbul: 100 places, hidden gems, insider tips, 3 languages
-- [x] 50 halal-friendly things to do (action, water, nature, sports, family, workshops, calm, spiritual)
+- [x] Istanbul: 117 places across all of the city, hidden gems, insider tips, 3 languages
+- [x] 55 halal-friendly things to do (action, water, nature, sports, family, workshops, calm, spiritual)
 - [x] Closest-next-stop + smart route ordering
 - [x] Interactive map with the tour drawn on it
 - [ ] Walking/transit times from a routing API

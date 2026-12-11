@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { City } from '@/data/types';
-import { CITIES, PLACES } from '@/data/world';
+import { cityOfPlace, PLACES } from '@/data/world';
 import { playSound, vibrate } from '@/services/feedback';
 import { pullProgress, pushProgress } from '@/services/sync';
 import { useAuth } from './auth';
@@ -35,6 +35,8 @@ interface ProgressCtx extends ProgressState {
   startCity: (cityId: string) => void;
   cityStats: (city: City) => { done: number; total: number; pct: number };
   districtStats: (city: City, districtId: string) => { done: number; total: number };
+  /** Things to do (separate from finishing the city). */
+  activityStats: (city: City) => { done: number; total: number };
   /** Most recent check-in in a city (used as the "you are here" fallback). */
   lastVisitIn: (city: City) => string | null;
   celebration: Celebration | null;
@@ -91,7 +93,9 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     (placeId: string) => {
       const place = PLACES[placeId];
       if (!place) return;
-      const city = Object.values(CITIES).find((c) => c.places.includes(place))!;
+      const city = cityOfPlace(placeId);
+      if (!city) return;
+      const activity = place.kind === 'activity';
       const wasVisited = !!state.visits[placeId];
 
       const visits = { ...state.visits };
@@ -100,7 +104,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
 
       // Work out whether this check-in completes a district or the city.
       let event: Celebration | null = null;
-      if (!wasVisited) {
+      if (!wasVisited && !activity) {
         const cityDone = city.places.every((p) => visits[p.id]);
         const districtDone = city.places
           .filter((p) => p.districtId === place.districtId)
@@ -112,7 +116,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       commit((s) => {
         const completed = { ...s.completed };
         if (event?.kind === 'city') completed[city.id] = new Date().toISOString();
-        if (wasVisited) delete completed[city.id];
+        if (wasVisited && !activity) delete completed[city.id];
         return {
           ...s,
           visits,
@@ -154,6 +158,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
         const total = city.places.length;
         const done = city.places.filter((p) => state.visits[p.id]).length;
         return { done, total, pct: total ? done / total : 0 };
+      },
+      activityStats: (city) => {
+        const as = city.activities ?? [];
+        return { done: as.filter((a) => state.visits[a.id]).length, total: as.length };
       },
       districtStats: (city, districtId) => {
         const ps = city.places.filter((p) => p.districtId === districtId);

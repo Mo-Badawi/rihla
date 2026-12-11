@@ -3,7 +3,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Linking, TextInput, View, type TextStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { CATEGORY_ICON, formatMinutes } from '@/components/format';
+import { CATEGORY_ICON, formatMinutes, priceLabel } from '@/components/format';
 import { Screen } from '@/components/Screen';
 import { Bouncy, Button, Card, Icon, Row, Tag, Txt, type IconName } from '@/components/ui';
 import { PLACES, cityOfPlace } from '@/data/world';
@@ -79,8 +79,11 @@ export default function PlaceScreen() {
   const visit = place ? progress.visits[place.id] : undefined;
 
   if (!place || !city) return null;
-  const district = city.districts.find((d) => d.id === place.districtId)!;
-  const next = nearest(place, city.places.filter((p) => p.id !== place.id && !progress.visits[p.id]));
+  const activity = place.kind === 'activity';
+  const district = city.districts.find((d) => d.id === place.districtId);
+  // Suggest the closest unvisited thing of the same kind (place → place, activity → activity).
+  const pool: typeof city.places = activity ? (city.activities ?? []) : city.places;
+  const next = nearest(place, pool.filter((p) => p.id !== place.id && !progress.visits[p.id]));
   const units = { m: t('m'), km: t('km') };
   const dateFmt = (iso: string) =>
     new Date(iso).toLocaleDateString(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : 'en-GB', {
@@ -112,11 +115,14 @@ export default function PlaceScreen() {
         <Row gap={6} style={{ flexWrap: 'wrap' }}>
           {place.gem && <Tag label={t('gem')} color="#4C1D95" bg="#EDE4FF" icon="diamond" />}
           {place.must && <Tag label={t('must')} color="#92400E" bg="#FDF0D9" icon="star" />}
+          {place.sunnah && <Tag label={t('sunnah')} color="#065F46" bg="#D1FAE5" icon="moon" />}
+          {place.family && <Tag label={t('familyFriendly')} color="#fff" bg="rgba(255,255,255,0.2)" icon="people" />}
+          {place.dayTrip && <Tag label={t('dayTrip')} color="#fff" bg="rgba(255,255,255,0.2)" icon="car" />}
           <Tag label={t(`cat_${place.category}`)} color="#fff" bg="rgba(255,255,255,0.2)" icon={CATEGORY_ICON[place.category]} />
         </Row>
         <Txt variant="display" color="#fff">{l(place.name)}</Txt>
         <Txt color="rgba(255,255,255,0.88)">
-          {district.emoji} {l(district.name)} · {l(city.name)}
+          {district ? `${district.emoji} ${l(district.name)}` : place.area ? `📍 ${l(place.area)}` : ''} · {l(city.name)}
         </Txt>
       </View>
     </LinearGradient>
@@ -140,7 +146,7 @@ export default function PlaceScreen() {
           </Row>
         </Card>
       ) : (
-        <Button title={t('markVisited')} icon="checkmark-circle" kind="accent" onPress={() => progress.toggleVisit(place.id)} />
+        <Button title={activity ? t('markDone') : t('markVisited')} icon="checkmark-circle" kind="accent" onPress={() => progress.toggleVisit(place.id)} />
       )}
 
       <Row gap={10}>
@@ -148,7 +154,15 @@ export default function PlaceScreen() {
         {place.paid !== undefined && (
           <Info icon="ticket-outline" label={t('entry')} value={place.paid ? t('ticket') : t('free')} />
         )}
+        {place.price !== undefined && <Info icon="cash-outline" label={t('cost')} value={priceLabel(place.price, t('free'))} />}
       </Row>
+
+      {(place.season || place.book) && (
+        <Row gap={10}>
+          {place.season && <Info icon="calendar-outline" label={t('season')} value={l(place.season)} />}
+          {place.book && <Info icon="call-outline" label={t('bookAhead')} value="✓" />}
+        </Row>
+      )}
 
       <View style={{ gap: 6 }}>
         <Txt variant="label" dim>{t('about')}</Txt>
@@ -164,13 +178,15 @@ export default function PlaceScreen() {
       </Card>
 
       <Row gap={10}>
-        <Button
-          title={t('showOnMap')}
-          icon="location"
-          kind="secondary"
-          style={{ flex: 1 }}
-          onPress={() => router.push(`/map/${city.id}?focus=${place.id}`)}
-        />
+        {!activity && (
+          <Button
+            title={t('showOnMap')}
+            icon="location"
+            kind="secondary"
+            style={{ flex: 1 }}
+            onPress={() => router.push(`/map/${city.id}?focus=${place.id}`)}
+          />
+        )}
         <Button title={t('directions')} icon="navigate" kind="secondary" style={{ flex: 1 }} onPress={() => Linking.openURL(directionsUrl(place))} />
       </Row>
 

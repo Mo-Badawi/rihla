@@ -27,8 +27,10 @@ export default function Passport() {
   const visits = Object.entries(progress.visits)
     .filter(([id]) => PLACES[id])
     .sort((a, b) => a[1].at.localeCompare(b[1].at));
-  const visitedPlaces = visits.map(([id]) => PLACES[id]);
-  const gems = visitedPlaces.filter((p) => p.gem).length;
+  const visitedAll = visits.map(([id]) => PLACES[id]);
+  const visitedPlaces = visitedAll.filter((p) => p.kind !== 'activity');
+  const doneActivities = visitedAll.filter((p) => p.kind === 'activity');
+  const gems = visitedAll.filter((p) => p.gem).length;
   let km = 0;
   for (let i = 1; i < visitedPlaces.length; i++) km += distanceKm(visitedPlaces[i - 1], visitedPlaces[i]);
   const citiesDone = Object.keys(progress.completed).length;
@@ -46,12 +48,15 @@ export default function Passport() {
 
   const achievements: { key: StringKey; emoji: string; ok: boolean }[] = [
     { key: 'ach_first', emoji: '👣', ok: visits.length >= 1 },
-    { key: 'ach_ten', emoji: '🧭', ok: visits.length >= 10 },
+    { key: 'ach_ten', emoji: '🧭', ok: visitedPlaces.length >= 10 },
     { key: 'ach_gems', emoji: '💎', ok: gems >= 5 },
     { key: 'ach_continents', emoji: '🌉', ok: asia && europe },
     { key: 'ach_district', emoji: '🏘️', ok: anyDistrictDone },
     { key: 'ach_half', emoji: '⏳', ok: half },
     { key: 'ach_city', emoji: '👑', ok: citiesDone > 0 },
+    { key: 'ach_adrenaline', emoji: '⚡', ok: doneActivities.filter((a) => a.category === 'adrenaline').length >= 3 },
+    { key: 'ach_sunnah', emoji: '🏹', ok: doneActivities.some((a) => a.sunnah) },
+    { key: 'ach_doer', emoji: '🎯', ok: doneActivities.length >= 10 },
   ];
 
   const fmt = (iso: string) =>
@@ -65,7 +70,8 @@ export default function Passport() {
       </View>
 
       <Row gap={10} style={{ flexWrap: 'wrap' }}>
-        <Stat value={visits.length} label={t('placesVisited')} icon="checkmark-done-circle" color={colors.success} />
+        <Stat value={visitedPlaces.length} label={t('placesVisited')} icon="checkmark-done-circle" color={colors.success} />
+        <Stat value={doneActivities.length} label={t('activitiesCount')} icon="flash" color={colors.accent} />
         <Stat value={gems} label={t('gemsFound')} icon="diamond" color={colors.gem} />
         <Stat value={citiesDone} label={t('citiesDone')} icon="trophy" color={colors.must} />
         <Stat value={km.toFixed(1)} label={t('kmExplored')} icon="footsteps" color={colors.accent} />

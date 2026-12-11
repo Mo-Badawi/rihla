@@ -1,8 +1,8 @@
-import type { PlaceCategory } from '@/data/types';
+import type { ActivityCategory, PlaceCategory } from '@/data/types';
 import type { StringKey } from '@/i18n/strings';
 import type { IconName } from './ui';
 
-export const CATEGORY_ICON: Record<PlaceCategory, IconName> = {
+export const CATEGORY_ICON: Record<PlaceCategory | ActivityCategory, IconName> = {
   mosque: 'moon',
   church: 'flame-outline',
   palace: 'business',
@@ -13,7 +13,30 @@ export const CATEGORY_ICON: Record<PlaceCategory, IconName> = {
   neighborhood: 'home',
   historic: 'library',
   experience: 'sparkles',
+  // Activities
+  adrenaline: 'flash',
+  water: 'water',
+  outdoors: 'trail-sign',
+  sports: 'medal',
+  family: 'happy',
+  culture: 'color-palette',
+  calm: 'cafe',
+  spiritual: 'heart',
 };
+
+export const ACTIVITY_EMOJI: Record<ActivityCategory, string> = {
+  adrenaline: '⚡',
+  water: '🌊',
+  outdoors: '🥾',
+  sports: '🏹',
+  family: '🎡',
+  culture: '🎨',
+  calm: '🍃',
+  spiritual: '🕌',
+};
+
+/** "Free", "$", "$$", "$$$". */
+export const priceLabel = (price: number, free: string) => (price === 0 ? free : '$'.repeat(price));
 
 type T = (k: StringKey, p?: Record<string, string | number>) => string;
 

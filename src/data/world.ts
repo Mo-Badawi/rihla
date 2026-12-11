@@ -31,10 +31,12 @@ export const COUNTRIES: Country[] = [
 ];
 
 export const PLACES: Record<string, Place> = Object.fromEntries(
-  Object.values(CITIES).flatMap((c) => c.places.map((p) => [p.id, p] as const)),
+  Object.values(CITIES).flatMap((c) => [...c.places, ...(c.activities ?? [])].map((p) => [p.id, p] as const)),
 );
+
+export const isActivity = (p: Place) => p.kind === 'activity';
 
 export const cityOfPlace = (placeId: string): City | undefined => {
   const p = PLACES[placeId];
-  return p ? Object.values(CITIES).find((c) => c.places.includes(p)) : undefined;
+  return p ? Object.values(CITIES).find((c) => c.places.includes(p) || !!c.activities?.includes(p as never)) : undefined;
 };

@@ -90,6 +90,27 @@ export default function Journey() {
         />
       </LinearGradient>
 
+      {/* Things to do teaser */}
+      {!!city.activities?.length && (
+        <Bouncy onPress={() => router.push(`/city/${city.id}?tab=activities`)}>
+          <Card style={{ gap: 6, borderColor: colors.accent + '66', borderWidth: 1.5 }}>
+            <Row gap={10}>
+              <Txt style={{ fontSize: 28, lineHeight: 34 }}>🪂</Txt>
+              <View style={{ flex: 1, gap: 2 }}>
+                <Txt variant="h2" style={{ fontSize: 16 }}>
+                  {t('tabActivities')} · {l(city.name)}
+                </Txt>
+                <Txt variant="small" dim>{t('activitiesTeaser', { n: city.activities.length })}</Txt>
+              </View>
+              <Txt variant="small" color={colors.accent} style={{ fontWeight: '800' }}>
+                {progress.activityStats(city).done}/{city.activities.length}
+              </Txt>
+              <Icon name="chevron-forward" color={colors.textDim} />
+            </Row>
+          </Card>
+        </Bouncy>
+      )}
+
       <Txt variant="label" dim style={{ marginTop: 4 }}>
         {t('yourWorld')}
       </Txt>

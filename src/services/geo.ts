@@ -95,6 +95,10 @@ export function planRoute(start: LatLng, places: Place[]): RouteStep[] {
 }
 
 /** Opens directions in the device's maps app (Google Maps URL works everywhere). */
-export function directionsUrl(p: LatLng): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=walking`;
+export function directionsUrl(p: LatLng & { search?: string; kind?: string }): string {
+  // Several venues offer it → let Maps show them all.
+  if (p.search) return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(p.search)}`;
+  // Activities can be far away: let Maps pick the transport.
+  const mode = p.kind === 'activity' ? '' : '&travelmode=walking';
+  return `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}${mode}`;
 }

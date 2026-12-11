@@ -2,6 +2,7 @@
  * Rihla data model.
  *
  *   World ─► Country ─► City ─► District ─► Place
+ *                          └──► Activity (things to do: skydiving, archery…)
  *
  * Everything is plain data so that later it can be served by an API / CMS
  * without changing the screens. Adding a city = adding one data file and
@@ -25,10 +26,35 @@ export type PlaceCategory =
   | 'historic'
   | 'experience';
 
+/** Things to do, grouped by mood. */
+export type ActivityCategory =
+  | 'adrenaline'
+  | 'water'
+  | 'outdoors'
+  | 'sports'
+  | 'family'
+  | 'culture'
+  | 'calm'
+  | 'spiritual';
+
+export const ACTIVITY_CATEGORIES: ActivityCategory[] = [
+  'adrenaline',
+  'water',
+  'outdoors',
+  'sports',
+  'family',
+  'culture',
+  'calm',
+  'spiritual',
+];
+
 export interface Place {
   id: string;
+  /** Activities use the pseudo-district `'activities'`. */
   districtId: string;
-  category: PlaceCategory;
+  /** Set on things to do; plain places leave it out. */
+  kind?: 'activity';
+  category: PlaceCategory | ActivityCategory;
   /** Lesser-known place that few visitors find. */
   gem?: boolean;
   /** Iconic, don't-leave-without-it place. */
@@ -42,7 +68,27 @@ export interface Place {
   name: L10n;
   description: L10n;
   tip: L10n;
+
+  // ── Activity extras (all optional) ──
+  /** Where it happens, e.g. "Polonezköy, 35 km north-east". */
+  area?: L10n;
+  /** Best season / when it runs. */
+  season?: L10n;
+  /** Rough cost: 0 free … 3 splurge. */
+  price?: 0 | 1 | 2 | 3;
+  /** Book ahead. */
+  book?: boolean;
+  /** A sunnah sport (archery, horse riding, swimming). */
+  sunnah?: boolean;
+  /** Good with children. */
+  family?: boolean;
+  /** Outside the city: a half or full day trip. */
+  dayTrip?: boolean;
+  /** Maps search query, for things offered by several venues. */
+  search?: string;
 }
+
+export type Activity = Place & { kind: 'activity'; category: ActivityCategory };
 
 export interface District {
   id: string;
@@ -62,6 +108,8 @@ export interface City {
   /** Empty list → the city is shown as "coming soon". */
   districts: District[];
   places: Place[];
+  /** Things to do. They don't count towards finishing the city. */
+  activities?: Activity[];
 }
 
 export interface Country {

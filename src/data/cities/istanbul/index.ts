@@ -1,6 +1,9 @@
 import type { City } from '../../types';
+import { activitiesAction } from './activities-1';
+import { activitiesMore } from './activities-2';
 import { asianPlaces } from './places-asian';
 import { europeanPlaces } from './places-european';
+import { extraPlaces } from './places-extra';
 import { historicPlaces } from './places-historic';
 
 export const istanbul: City = {
@@ -26,9 +29,10 @@ export const istanbul: City = {
     { id: 'kadikoy', emoji: '🎭', name: { en: 'Kadıköy & Moda', ar: 'قاضي كوي ومودا', tr: 'Kadıköy ve Moda' } },
     { id: 'islands', emoji: '🏝️', name: { en: 'Princes’ Islands', ar: 'جزر الأميرات', tr: 'Adalar' } },
   ],
-  places: [...historicPlaces, ...europeanPlaces, ...asianPlaces],
+  places: [...historicPlaces, ...europeanPlaces, ...asianPlaces, ...extraPlaces],
+  activities: [...activitiesAction, ...activitiesMore],
 };
 
 /** Places on the Asian side of the Bosphorus (for the "Two continents" achievement). */
 export const ISTANBUL_ASIAN_DISTRICTS = new Set(['uskudar', 'kadikoy', 'islands']);
-export const ISTANBUL_ASIAN_EXTRA = new Set(['ist-yoros']);
+export const ISTANBUL_ASIAN_EXTRA = new Set(['ist-yoros', 'ist-hidiv']);

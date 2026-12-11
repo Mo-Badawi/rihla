@@ -5,7 +5,7 @@ import type { Place } from '@/data/types';
 import { formatDistance } from '@/services/geo';
 import { useProgress } from '@/store/progress';
 import { useSettings } from '@/store/settings';
-import { CATEGORY_ICON, formatMinutes } from './format';
+import { CATEGORY_ICON, formatMinutes, priceLabel } from './format';
 import { Bouncy, Icon, Row, Tag, Txt } from './ui';
 
 /** The animated checkbox: pops and turns green when you check a place. */
@@ -87,11 +87,20 @@ export function PlaceCard({ place, index, legKm }: { place: Place; index?: numbe
             <Row gap={6} style={{ flexWrap: 'wrap' }}>
               {place.gem && <Tag label={t('gem')} color={colors.gem} bg={colors.gemBg} icon="diamond" />}
               {place.must && <Tag label={t('must')} color={colors.must} bg={colors.mustBg} icon="star" />}
+              {place.sunnah && <Tag label={t('sunnah')} color={colors.success} bg={colors.successBg} icon="moon" />}
+              {place.dayTrip && <Tag label={t('dayTrip')} color={colors.primary} bg={colors.surfaceAlt} icon="car" />}
               <Txt variant="small" dim>
-                {t(`cat_${place.category}`)} · {formatMinutes(place.minutes, t)}
+                {place.kind === 'activity' ? '' : `${t(`cat_${place.category}`)} · `}
+                {formatMinutes(place.minutes, t)}
+                {place.price !== undefined ? ` · ${priceLabel(place.price, t('free'))}` : ''}
                 {legKm !== undefined ? ` · ${formatDistance(legKm, { m: t('m'), km: t('km') })}` : ''}
               </Txt>
             </Row>
+            {place.area && (
+              <Txt variant="small" dim numberOfLines={1}>
+                📍 {l(place.area)}
+              </Txt>
+            )}
           </View>
           <CheckButton placeId={place.id} />
         </Row>

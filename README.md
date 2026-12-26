@@ -20,7 +20,8 @@ First stop: **Istanbul**, with **117 places in 12 districts** (71 of them hidden
 | 🪂 **Things to do** | 55 activities in 8 moods: action (skydiving, paragliding, zip lines, shooting range, karting…), water (diving, canoe, sailing, aquariums), nature & hiking, sports (traditional archery, climbing, skiing), family, workshops & food, calm and spiritual. Filters for kids, sunnah sports and in-city vs day trips. Halal-friendly: no bars, nightlife, gambling or mixed bathing. Bonus stamps that don't block finishing the city. |
 | 🗺️ **Map** | Interactive map with the whole route drawn on it: numbered stops, next stop highlighted, visited places in green, "you are here" dot, full-screen mode, *Show on map* from any place. Leaflet + OpenStreetMap tiles, no API key needed. Light & dark. Optional CARTO styles with a free key (see below). |
 | 🌍 **3 languages** | English, العربية (full right-to-left layout), Türkçe. Switch instantly, no restart. Defaults to the phone's language. |
-| 🎨 **Design** | Built on the Sarman design system ("a Turkish mosque"): İznik tile walls with soft glows, a çini tile band on every top bar, content on calm paper panels, glazed cards with a solid edge, tactile 3D buttons, an Istanbul skyline (sunset by day, moonlight by night) and a parchment **treasure map** of the city's districts. One typeface for all three languages: **Rubik**. One shared UI kit (`src/components/ui.tsx`). |
+| 🎨 **Design** | Built on the Sarman design system ("a Turkish mosque"): İznik tile walls with soft glows, a çini tile band on every top bar, content on calm paper panels, glazed cards with a solid edge, tactile 3D buttons, an Istanbul skyline (sunset by day, moonlight by night) and a parchment **treasure map** of the city's districts. Fonts: **Rubik** for English and Turkish, **Cairo** for Arabic. One shared UI kit (`src/components/ui.tsx`). |
+| 🖥️ **Responsive** | Phone: bottom tabs, one column. Tablet: cards in two columns. PC (1024px+): a sidebar on the reading-start side (right in Arabic) with the city's progress, content up to 1240px wide, the city page split into a tools column (closest stop, search, treasure map) and the places grid (`src/components/layout.tsx`: `Grid`, `Split`, `useLayout`). |
 | 🌓 **Themes** | System / Light / Dark (limestone light theme, GitHub-style dark theme; turquoise, cobalt, coral and gold). Quick toggle in the top bar. |
 | 🔊 **Interactive** | Original sound effects (check, uncheck, district done, city fanfare, journey start), haptics, bouncy buttons, confetti. |
 | 📘 **Passport** | Stats, city stamps, 10 achievements, recent check-ins, your own notes ("memories") per place. |
@@ -69,7 +70,7 @@ src/
   store/                    settings, auth and progress state (persisted with AsyncStorage)
   i18n/strings.ts           all UI text in 3 languages
   components/               UI kit (Txt, Button, Card, Chip, Segmented, Toggle, TilePattern…), place card, celebration
-  theme/                    colors.ts (palette + tones), fonts.ts (Rubik)
+  theme/                    colors.ts (palette + tones), fonts.ts (Rubik + Cairo)
 scripts/generate-sounds.js  synthesises the sound effects (no licensing issues)
 ```
 

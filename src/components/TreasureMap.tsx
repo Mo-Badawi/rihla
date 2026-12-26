@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Defs, Ellipse, G, Line, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useSettings } from '@/store/settings';
+import { fontFor } from '@/theme/fonts';
 import { alpha, Press3D, Txt } from './ui';
 
 export type StopState = 'completed' | 'current' | 'open';
@@ -156,7 +157,7 @@ export function TreasureMap({
 
       {/* city name on a ribbon */}
       <View style={[styles.ribbon, { backgroundColor: ink }, isRTL ? { right: 18 } : { left: 18 }]}>
-        <Text style={{ color: colors.mapPaper, fontSize: 12, fontFamily: 'Rubik_800ExtraBold', letterSpacing: isRTL ? 0 : 1.2 }}>
+        <Text style={{ color: colors.mapPaper, fontSize: 12, fontFamily: fontFor('800', isRTL), letterSpacing: isRTL ? 0 : 1.2 }}>
           📍 {isRTL ? title : title.toUpperCase()}
         </Text>
       </View>
@@ -186,7 +187,7 @@ export function TreasureMap({
                 </Press3D>
                 {s.state === 'completed' && (
                   <View style={[styles.badge, { backgroundColor: colors.success, borderColor: colors.mapPaper }]}>
-                    <Text style={{ color: '#fff', fontSize: 12, fontFamily: 'Rubik_900Black' }}>✓</Text>
+                    <Text style={{ color: '#fff', fontSize: 12, fontFamily: fontFor('900') }}>✓</Text>
                   </View>
                 )}
               </View>

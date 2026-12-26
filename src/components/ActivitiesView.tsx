@@ -4,6 +4,7 @@ import { ACTIVITY_CATEGORIES, type ActivityCategory, type City } from '@/data/ty
 import { useProgress } from '@/store/progress';
 import { useSettings } from '@/store/settings';
 import { ACTIVITY_EMOJI, CATEGORY_TONE } from './format';
+import { Grid } from './layout';
 import { PlaceCard } from './PlaceCard';
 import { Card, Chip, Icon, Illustration, Pill, ProgressBar, Row, SearchBox, Txt } from './ui';
 
@@ -48,10 +49,14 @@ export function ActivitiesView({ city }: { city: City }) {
           </View>
         </Row>
         <ProgressBar pct={stats.total ? stats.done / stats.total : 0} tone="gold" />
-        <Txt variant="small" dim>{t('activitiesIntro')}</Txt>
+        <Txt variant="small" dim>
+          {t('activitiesIntro')}
+        </Txt>
         <Row gap={8} style={{ backgroundColor: colors.successBg, borderRadius: 14, padding: 10 }}>
           <Icon name="shield-checkmark" size={18} color={colors.success} />
-          <Txt variant="small" color={colors.success} style={{ flex: 1, fontWeight: '600' }}>{t('halalNote')}</Txt>
+          <Txt variant="small" color={colors.success} style={{ flex: 1, fontWeight: '600' }}>
+            {t('halalNote')}
+          </Txt>
         </Row>
       </Card>
 
@@ -71,10 +76,20 @@ export function ActivitiesView({ city }: { city: City }) {
         <Chip label={t('sunnah')} icon="moon" tone="success" active={extra === 'sunnah'} onPress={() => setExtra(extra === 'sunnah' ? 'all' : 'sunnah')} />
         <Chip label={t('inTheCity')} icon="business" active={extra === 'nearby'} onPress={() => setExtra(extra === 'nearby' ? 'all' : 'nearby')} />
         <Chip label={t('toVisit')} icon="ellipse-outline" active={extra === 'todo'} onPress={() => setExtra(extra === 'todo' ? 'all' : 'todo')} />
-        <Chip label={t('visited')} icon="checkmark-circle" tone="success" active={extra === 'done'} onPress={() => setExtra(extra === 'done' ? 'all' : 'done')} />
+        <Chip
+          label={t('visited')}
+          icon="checkmark-circle"
+          tone="success"
+          active={extra === 'done'}
+          onPress={() => setExtra(extra === 'done' ? 'all' : 'done')}
+        />
       </Row>
 
-      {groups.length === 0 && <Txt dim center style={{ paddingVertical: 24 }}>{t('noResults')}</Txt>}
+      {groups.length === 0 && (
+        <Txt dim center style={{ paddingVertical: 24 }}>
+          {t('noResults')}
+        </Txt>
+      )}
 
       {groups.map(({ c, items }) => {
         const done = items.filter((a) => progress.visits[a.id]).length;
@@ -84,15 +99,19 @@ export function ActivitiesView({ city }: { city: City }) {
               <Illustration emoji={ACTIVITY_EMOJI[c]} size="sm" />
               <View style={{ flex: 1, gap: 6 }}>
                 <Row style={{ justifyContent: 'space-between' }}>
-                  <Txt variant="h3" style={{ flexShrink: 1 }}>{t(`cat_${c}`)}</Txt>
+                  <Txt variant="h3" style={{ flexShrink: 1 }}>
+                    {t(`cat_${c}`)}
+                  </Txt>
                   <Pill label={`${done === items.length ? '✓ ' : ''}${done}/${items.length}`} tone={done === items.length ? 'success' : 'muted'} />
                 </Row>
                 <ProgressBar pct={items.length ? done / items.length : 0} height={8} tone={done === items.length ? 'good' : 'gold'} />
               </View>
             </Row>
-            {items.map((a) => (
-              <PlaceCard key={a.id} place={a} />
-            ))}
+            <Grid min={320} max={3} gap={10}>
+              {items.map((a) => (
+                <PlaceCard key={a.id} place={a} />
+              ))}
+            </Grid>
           </View>
         );
       })}

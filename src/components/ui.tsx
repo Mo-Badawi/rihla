@@ -79,7 +79,7 @@ export function Txt({
         },
         style,
         // Each weight is a separate font file; never let the platform fake a bold.
-        { fontFamily: fontFor(flat.fontWeight), fontWeight: 'normal' },
+        { fontFamily: fontFor(flat.fontWeight, isRTL), fontWeight: 'normal' },
         // Arabic: letter-spacing breaks joining, and the script needs taller lines.
         isRTL ? { letterSpacing: 0, textTransform: 'none' } : null,
         isRTL && flat.lineHeight ? { lineHeight: flat.lineHeight + Math.round(size * 0.25) } : null,
@@ -90,7 +90,8 @@ export function Txt({
 
 /** Font style for text that isn't a <Txt> (inputs, tab labels). */
 export function useFont(weight: TextStyle['fontWeight'] = '500'): TextStyle {
-  return { fontFamily: fontFor(weight), fontWeight: 'normal' };
+  const { isRTL } = useSettings();
+  return { fontFamily: fontFor(weight, isRTL), fontWeight: 'normal' };
 }
 
 /* ─────────────────────────── Icon (RTL-aware) ─────────────────────────── */
@@ -512,7 +513,7 @@ export function StatCard({ label, value, icon, tone, ring }: { label: string; va
   const { colors } = useSettings();
   const t = toneOf(colors, tone);
   return (
-    <Card style={{ flexBasis: '46%', flexGrow: 1, padding: 14, gap: 10 }}>
+    <Card style={{ flexGrow: 1, padding: 14, gap: 10 }}>
       {ring !== undefined ? (
         <ProgressRing pct={ring} size={44} stroke={5} color={t.main}>
           <Icon name={icon} size={18} color={t.onSoft} />

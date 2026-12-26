@@ -6,7 +6,7 @@ import { useSettings } from '@/store/settings';
  * minarets, Galata Tower, the Bosphorus Bridge, a vapur ferry, seagulls and
  * tulips. Sunset by day, a moonlit night in dark mode.
  */
-export function Skyline({ height = 200, rounded = 0 }: { height?: number; rounded?: number }) {
+export function Skyline({ height = 200, rounded = 0 }: { height?: number | `${number}%`; rounded?: number }) {
   const { colors } = useSettings();
   const k = colors.sky;
   return (

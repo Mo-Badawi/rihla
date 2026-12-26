@@ -1,11 +1,15 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import type { ReactNode } from 'react';
+import { createContext, useContext, useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from 'react-native-svg';
 import { useSettings, type ThemeMode } from '@/store/settings';
+import { ContentWidthProvider, MAX_CONTENT, useLayout } from './layout';
 import { alpha, IconButton, RADIUS, Row, TileBand, TilePattern, Txt } from './ui';
+
+/** True inside the tabs when the PC sidebar is on screen (it carries the logo). */
+export const SidebarShown = createContext(false);
 
 /* ─────────────────────────── Backdrop ─────────────────────────── */
 
@@ -111,10 +115,13 @@ export function ThemeToggle() {
 export function AppBar({ title, back, right }: { title?: string; back?: string; right?: ReactNode }) {
   const { colors } = useSettings();
   const insets = useSafeAreaInsets();
+  const { md } = useLayout();
+  // Inside the tabs on a PC the sidebar already shows the logo.
+  const inSidebar = useContext(SidebarShown);
   return (
     <View style={{ backgroundColor: alpha(colors.bg, 0.96), borderBottomWidth: 1, borderBottomColor: alpha(colors.border, 0.7), paddingTop: insets.top }}>
       <TileBand />
-      <Row gap={12} style={{ width: '100%', maxWidth: 760, alignSelf: 'center', paddingHorizontal: 14, paddingVertical: 9, minHeight: 62 }}>
+      <Row gap={12} style={{ width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center', paddingHorizontal: md ? 24 : 14, paddingVertical: 9, minHeight: 62 }}>
         {back ? (
           <>
             <IconButton
@@ -129,7 +136,7 @@ export function AppBar({ title, back, right }: { title?: string; back?: string; 
           </>
         ) : (
           <Row style={{ flex: 1 }}>
-            <Logo />
+            {inSidebar ? (title ? <Txt variant="h2">{title}</Txt> : null) : <Logo />}
           </Row>
         )}
         {right}
@@ -141,20 +148,23 @@ export function AppBar({ title, back, right }: { title?: string; back?: string; 
 /* ─────────────────────────── Paper + Screen ─────────────────────────── */
 
 /** Calm reading surface: text never sits on the tiles; the tiles frame it (`.paper`). */
-export function Paper({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+export function Paper({ children, style, onInnerWidth }: { children: ReactNode; style?: StyleProp<ViewStyle>; onInnerWidth?: (w: number) => void }) {
   const { colors } = useSettings();
+  const { md, lg } = useLayout();
+  const padX = lg ? 32 : md ? 24 : 16;
   return (
     <View
+      onLayout={onInnerWidth ? (e) => onInnerWidth(Math.floor(e.nativeEvent.layout.width - padX * 2 - 2)) : undefined}
       style={[
         {
           backgroundColor: alpha(colors.bg, 0.97),
           borderWidth: 1,
           borderColor: colors.border,
-          borderRadius: RADIUS.md,
-          paddingHorizontal: 16,
-          paddingTop: 20,
-          paddingBottom: 28,
-          gap: 18,
+          borderRadius: lg ? RADIUS.lg : RADIUS.md,
+          paddingHorizontal: padX,
+          paddingTop: md ? 28 : 20,
+          paddingBottom: md ? 36 : 28,
+          gap: md ? 22 : 18,
           shadowColor: colors.dark ? '#000000' : '#282C46',
           shadowOpacity: colors.dark ? 0.5 : 0.12,
           shadowRadius: 24,
@@ -180,12 +190,18 @@ export function Screen({
   contentStyle?: StyleProp<ViewStyle>;
 }) {
   const insets = useSafeAreaInsets();
+  const { md, lg } = useLayout();
+  const [inner, setInner] = useState(0);
   return (
     <View style={{ flex: 1 }}>
       <Backdrop />
       {bar === undefined ? <AppBar right={<ThemeToggle />} /> : bar}
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 8, paddingBottom: insets.bottom + 24 }}>
-        <Paper style={[{ width: '100%', maxWidth: 760, alignSelf: 'center' }, contentStyle]}>{children}</Paper>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: lg ? 28 : md ? 18 : 8, paddingBottom: insets.bottom + (md ? 40 : 24) }}>
+        <ContentWidthProvider value={inner || null}>
+          <Paper onInnerWidth={setInner} style={[{ width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' }, contentStyle]}>
+            {children}
+          </Paper>
+        </ContentWidthProvider>
       </ScrollView>
     </View>
   );

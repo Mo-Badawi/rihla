@@ -2,20 +2,9 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Linking, TextInput, View, type TextStyle } from 'react-native';
 import { CATEGORY_ICON, CATEGORY_TONE, formatMinutes, priceLabel } from '@/components/format';
+import { Split } from '@/components/layout';
 import { AppBar, HeroCard, Screen } from '@/components/Screen';
-import {
-  Bouncy,
-  Button,
-  Card,
-  Icon,
-  IconBadge,
-  Row,
-  Tag,
-  Txt,
-  useFont,
-  type IconName,
-  type ToneName,
-} from '@/components/ui';
+import { Bouncy, Button, Card, Icon, IconBadge, Row, Tag, Txt, useFont, type IconName, type ToneName } from '@/components/ui';
 import { PLACES, cityOfPlace } from '@/data/world';
 import { directionsUrl, formatDistance, nearest } from '@/services/geo';
 import { useProgress } from '@/store/progress';
@@ -27,8 +16,12 @@ function Info({ icon, label, value, tone = 'primary' }: { icon: IconName; label:
       <Row gap={10}>
         <IconBadge name={icon} tone={tone} size={40} />
         <View style={{ flex: 1 }}>
-          <Txt variant="tiny" dim numberOfLines={1}>{label}</Txt>
-          <Txt variant="h3" numberOfLines={2}>{value}</Txt>
+          <Txt variant="tiny" dim numberOfLines={1}>
+            {label}
+          </Txt>
+          <Txt variant="h3" numberOfLines={2}>
+            {value}
+          </Txt>
         </View>
       </Row>
     </Card>
@@ -59,9 +52,15 @@ function NoteEditor({ placeId, initial }: { placeId: string; initial: string }) 
       <Row style={{ justifyContent: 'space-between' }}>
         <Row gap={6}>
           <Icon name="create-outline" size={16} color={colors.textDim} />
-          <Txt variant="label" dim>{t('yourNote')}</Txt>
+          <Txt variant="label" dim>
+            {t('yourNote')}
+          </Txt>
         </Row>
-        {saved && <Txt variant="small" color={colors.success}>✓ {t('saved')}</Txt>}
+        {saved && (
+          <Txt variant="small" color={colors.success}>
+            ✓ {t('saved')}
+          </Txt>
+        )}
       </Row>
       <TextInput
         value={note}
@@ -71,20 +70,22 @@ function NoteEditor({ placeId, initial }: { placeId: string; initial: string }) 
         multiline
         placeholder={t('notePlaceholder')}
         placeholderTextColor={colors.textDim}
-        style={{
-          minHeight: 100,
-          backgroundColor: colors.surface,
-          borderColor: focus ? colors.primary : colors.border,
-          borderWidth: 2,
-          borderRadius: 18,
-          padding: 14,
-          color: colors.text,
-          fontSize: 15,
-          textAlignVertical: 'top',
-          textAlign: flip ? 'right' : 'left',
-          outlineStyle: 'none',
-          ...font,
-        } as unknown as TextStyle}
+        style={
+          {
+            minHeight: 100,
+            backgroundColor: colors.surface,
+            borderColor: focus ? colors.primary : colors.border,
+            borderWidth: 2,
+            borderRadius: 18,
+            padding: 14,
+            color: colors.text,
+            fontSize: 15,
+            textAlignVertical: 'top',
+            textAlign: flip ? 'right' : 'left',
+            outlineStyle: 'none',
+            ...font,
+          } as unknown as TextStyle
+        }
       />
     </View>
   );
@@ -103,7 +104,10 @@ export default function PlaceScreen() {
   const district = city.districts.find((d) => d.id === place.districtId);
   // Suggest the closest unvisited thing of the same kind (place → place, activity → activity).
   const pool: typeof city.places = activity ? (city.activities ?? []) : city.places;
-  const next = nearest(place, pool.filter((p) => p.id !== place.id && !progress.visits[p.id]));
+  const next = nearest(
+    place,
+    pool.filter((p) => p.id !== place.id && !progress.visits[p.id]),
+  );
   const units = { m: t('m'), km: t('km') };
   const dateFmt = (iso: string) =>
     new Date(iso).toLocaleDateString(lang === 'ar' ? 'ar' : lang === 'tr' ? 'tr-TR' : 'en-GB', {
@@ -127,7 +131,9 @@ export default function PlaceScreen() {
         {place.dayTrip && <Tag label={t('dayTrip')} color="#fff" bg={glass} icon="car" />}
         <Tag label={t(`cat_${place.category}`)} color="#fff" bg={glass} icon={CATEGORY_ICON[place.category]} />
       </Row>
-      <Txt variant="display" color="#fff" style={{ fontSize: 32, lineHeight: 38 }}>{l(place.name)}</Txt>
+      <Txt variant="display" color="#fff" style={{ fontSize: 32, lineHeight: 38 }}>
+        {l(place.name)}
+      </Txt>
       <Txt variant="small" color="rgba(255,255,255,0.92)" style={{ fontWeight: '600' }}>
         {place.area ? `📍 ${l(place.area)} · ` : district ? `${district.emoji} ${l(district.name)} · ` : ''}
         {l(city.name)}
@@ -142,78 +148,124 @@ export default function PlaceScreen() {
       {visit ? (
         <Card tone="success" style={{ gap: 10 }}>
           <Row gap={12}>
-            <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.success, borderBottomWidth: 3, borderBottomColor: colors.successInk, alignItems: 'center', justifyContent: 'center' }}>
+            <View
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 22,
+                backgroundColor: colors.success,
+                borderBottomWidth: 3,
+                borderBottomColor: colors.successInk,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
               <Icon name="checkmark" size={24} color={colors.dark ? colors.bg : '#FFFFFF'} />
             </View>
             <Txt variant="h3" style={{ flex: 1 }} color={colors.success}>
               {t('visitedOn', { date: dateFmt(visit.at) })}
             </Txt>
             <Bouncy sound={false} onPress={() => progress.toggleVisit(place.id)} accessibilityLabel={t('unmark')}>
-              <Txt variant="small" dim style={{ textDecorationLine: 'underline' }}>{t('unmark')}</Txt>
+              <Txt variant="small" dim style={{ textDecorationLine: 'underline' }}>
+                {t('unmark')}
+              </Txt>
             </Bouncy>
           </Row>
         </Card>
       ) : (
-        <Button title={activity ? t('markDone') : t('markVisited')} icon="checkmark-circle" kind="success" size="lg" onPress={() => progress.toggleVisit(place.id)} />
+        <Button
+          title={activity ? t('markDone') : t('markVisited')}
+          icon="checkmark-circle"
+          kind="success"
+          size="lg"
+          onPress={() => progress.toggleVisit(place.id)}
+        />
       )}
 
-      <Row gap={10} style={{ flexWrap: 'wrap' }}>
-        <Info icon="time" label={t('duration')} value={formatMinutes(place.minutes, t)} tone="cobalt" />
-        {place.paid !== undefined && <Info icon="ticket" label={t('entry')} value={place.paid ? t('ticket') : t('free')} tone="must" />}
-        {place.price !== undefined && <Info icon="cash" label={t('cost')} value={priceLabel(place.price, t('free'))} tone="must" />}
-        {place.season && <Info icon="calendar" label={t('season')} value={l(place.season)} tone="success" />}
-        {place.book && <Info icon="call" label={t('bookAhead')} value="✓" tone="accent" />}
-      </Row>
-
-      <Card style={{ gap: 8 }}>
-        <Row gap={8}>
-          <IconBadge name={CATEGORY_ICON[place.category]} tone={CATEGORY_TONE[place.category]} size={32} />
-          <Txt variant="label" dim>{t('about')}</Txt>
-        </Row>
-        <Txt style={{ fontSize: 16, lineHeight: 26 }}>{l(place.description)}</Txt>
-      </Card>
-
-      <Card tone="must" style={{ gap: 8 }}>
-        <Row gap={8}>
-          <IconBadge emoji="💡" tone="must" size={32} />
-          <Txt variant="label" color={colors.mustInk}>{t('insiderTip')}</Txt>
-        </Row>
-        <Txt>{l(place.tip)}</Txt>
-      </Card>
-
-      <Row gap={10}>
-        {!activity && (
-          <Button
-            title={t('showOnMap')}
-            icon="location"
-            kind="ghost"
-            style={{ flex: 1 }}
-            onPress={() => router.push(`/map/${city.id}?focus=${place.id}`)}
-          />
-        )}
-        <Button title={t('directions')} icon="navigate" kind="soft" style={{ flex: 1 }} onPress={() => Linking.openURL(directionsUrl(place))} />
-      </Row>
-
-      {visit && <NoteEditor key={place.id + visit.at} placeId={place.id} initial={visit.note ?? ''} />}
-
-      {next && (
-        <Bouncy onPress={() => router.replace(`/place/${next.place.id}`)} accessibilityLabel={l(next.place.name)}>
-          <Card tone="primary" style={{ gap: 8 }}>
-            <Row gap={6}>
-              <Icon name="footsteps" size={16} color={colors.primary} />
-              <Txt variant="label" color={colors.primary}>{t('closestNext')}</Txt>
+      <Split
+        sideFirst
+        sideAtStart={false}
+        sideWidth={380}
+        breakpoint={860}
+        side={
+          <>
+            <Row gap={10} style={{ flexWrap: 'wrap' }}>
+              <Info icon="time" label={t('duration')} value={formatMinutes(place.minutes, t)} tone="cobalt" />
+              {place.paid !== undefined && <Info icon="ticket" label={t('entry')} value={place.paid ? t('ticket') : t('free')} tone="must" />}
+              {place.price !== undefined && <Info icon="cash" label={t('cost')} value={priceLabel(place.price, t('free'))} tone="must" />}
+              {place.season && <Info icon="calendar" label={t('season')} value={l(place.season)} tone="success" />}
+              {place.book && <Info icon="call" label={t('bookAhead')} value="✓" tone="accent" />}
             </Row>
-            <Row gap={12}>
-              <IconBadge name={CATEGORY_ICON[next.place.category]} tone={CATEGORY_TONE[next.place.category]} />
-              <View style={{ flex: 1 }}>
-                <Txt variant="h3">{l(next.place.name)}</Txt>
-                <Txt variant="small" dim>📍 {formatDistance(next.km, units)}</Txt>
-              </View>
-              <Icon name="chevron-forward" color={colors.primary} />
+
+            <Row gap={10} style={{ flexWrap: 'wrap' }}>
+              {!activity && (
+                <Button
+                  title={t('showOnMap')}
+                  icon="location"
+                  kind="ghost"
+                  style={{ flexGrow: 1, flexBasis: 140 }}
+                  onPress={() => router.push(`/map/${city.id}?focus=${place.id}`)}
+                />
+              )}
+              <Button
+                title={t('directions')}
+                icon="navigate"
+                kind="soft"
+                style={{ flexGrow: 1, flexBasis: 140 }}
+                onPress={() => Linking.openURL(directionsUrl(place))}
+              />
             </Row>
-          </Card>
-        </Bouncy>
-      )}
+          </>
+        }
+        main={
+          <>
+            <Card style={{ gap: 8 }}>
+              <Row gap={8}>
+                <IconBadge name={CATEGORY_ICON[place.category]} tone={CATEGORY_TONE[place.category]} size={32} />
+                <Txt variant="label" dim>
+                  {t('about')}
+                </Txt>
+              </Row>
+              <Txt style={{ fontSize: 16, lineHeight: 26 }}>{l(place.description)}</Txt>
+            </Card>
+
+            <Card tone="must" style={{ gap: 8 }}>
+              <Row gap={8}>
+                <IconBadge emoji="💡" tone="must" size={32} />
+                <Txt variant="label" color={colors.mustInk}>
+                  {t('insiderTip')}
+                </Txt>
+              </Row>
+              <Txt>{l(place.tip)}</Txt>
+            </Card>
+
+            {visit && <NoteEditor key={place.id + visit.at} placeId={place.id} initial={visit.note ?? ''} />}
+
+            {next && (
+              <Bouncy onPress={() => router.replace(`/place/${next.place.id}`)} accessibilityLabel={l(next.place.name)}>
+                <Card tone="primary" style={{ gap: 8 }}>
+                  <Row gap={6}>
+                    <Icon name="footsteps" size={16} color={colors.primary} />
+                    <Txt variant="label" color={colors.primary}>
+                      {t('closestNext')}
+                    </Txt>
+                  </Row>
+                  <Row gap={12}>
+                    <IconBadge name={CATEGORY_ICON[next.place.category]} tone={CATEGORY_TONE[next.place.category]} />
+                    <View style={{ flex: 1 }}>
+                      <Txt variant="h3">{l(next.place.name)}</Txt>
+                      <Txt variant="small" dim>
+                        📍 {formatDistance(next.km, units)}
+                      </Txt>
+                    </View>
+                    <Icon name="chevron-forward" color={colors.primary} />
+                  </Row>
+                </Card>
+              </Bouncy>
+            )}
+          </>
+        }
+      />
     </Screen>
   );
 }

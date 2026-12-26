@@ -99,6 +99,8 @@ html, body { margin: 0; padding: 0; height: 100%; background: transparent; }
 .rm-pop small { color: #6B7280; }
 .rm-pop button { margin-top: 10px; width: 100%; border: 0; border-radius: 14px; padding: 9px 10px; font-family: inherit;
   background: #C02B38; color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; box-shadow: 0 4px 0 #961A26; }
+.rm-pop[dir="rtl"], .rm-pop[dir="rtl"] b, .rm-pop[dir="rtl"] button { font-family: "Cairo_600SemiBold", "Cairo", "Noto Sans Arabic", sans-serif; }
+.rm-pop[dir="rtl"] b { font-family: "Cairo_800ExtraBold", "Cairo", sans-serif; }
 .rm-pop button:active { transform: translateY(4px); box-shadow: none; }
 .rm-filter .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6); }
 .rm-dark .leaflet-popup-content-wrapper, .rm-dark .leaflet-popup-tip { background: #0D1117; color: #E6EDF3; }

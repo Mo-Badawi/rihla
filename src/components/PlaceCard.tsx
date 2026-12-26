@@ -60,8 +60,8 @@ export function PlaceCard({ place, index, legKm }: { place: Place; index?: numbe
     .join(' · ');
 
   return (
-    <Bouncy sound={false} onPress={() => router.push(`/place/${place.id}`)} accessibilityLabel={l(place.name)}>
-      <Card tone={done ? 'success' : undefined} style={{ padding: 12 }}>
+    <Bouncy sound={false} onPress={() => router.push(`/place/${place.id}`)} accessibilityLabel={l(place.name)} style={{ flexGrow: 1 }}>
+      <Card tone={done ? 'success' : undefined} style={{ padding: 12, flexGrow: 1, justifyContent: 'center' }}>
         <Row gap={12}>
           {index !== undefined ? (
             <View

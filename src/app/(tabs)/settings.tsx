@@ -100,9 +100,9 @@ export default function Settings() {
                 </Row>
               </>
             )}
-            {CONFIG.AUTH_PROVIDER === 'local' && (
+            {(!CONFIG.CLOUD || session) && (
               <Txt variant="small" dim>
-                {t('localModeNote')}
+                {t(CONFIG.CLOUD ? 'syncedNote' : 'localModeNote')}
               </Txt>
             )}
           </Card>

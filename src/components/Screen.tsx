@@ -12,7 +12,7 @@ export const InTabs = createContext(false);
 
 /* ─────────────────────────── Logo ─────────────────────────── */
 
-/** The mark: an R drawn as a route, from a start point to a destination. */
+/** The mark: an R drawn as a route, from a start point to a destination. Same drawing as public/logo.svg. */
 export function LogoMark({ size = 38 }: { size?: number }) {
   return (
     <Svg width={size} height={size} viewBox="0 0 40 40">
@@ -28,6 +28,15 @@ export function LogoMark({ size = 38 }: { size?: number }) {
       <Circle cx={12} cy={30} r={4.2} fill="#FFFFFF" />
       <Circle cx={28.5} cy={30} r={4.8} fill={BRAND.orange} stroke="#FFFFFF" strokeWidth={2.4} />
     </Svg>
+  );
+}
+
+/** The mark as a way home, for pages whose bar shows a title instead of the full logo. */
+export function LogoHome({ size = 38 }: { size?: number }) {
+  return (
+    <Bouncy onPress={() => router.navigate('/journey')} accessibilityLabel="Rihla">
+      <LogoMark size={size} />
+    </Bouncy>
   );
 }
 
@@ -128,6 +137,7 @@ export function AppBar({
         {!back && <View style={{ flex: 1 }} />}
         {lg && (links ?? (back ? <NavLinks /> : null))}
         {right}
+        {back && !lg && <LogoHome />}
       </Row>
     </View>
   );

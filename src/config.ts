@@ -1,17 +1,25 @@
 /**
  * App-wide configuration.
  *
- * When the backend is ready:
- *   1. set AUTH_PROVIDER to 'api'
- *   2. set API_BASE_URL (or EXPO_PUBLIC_API_URL in a .env file)
- *   3. implement the endpoints described in src/services/auth/ApiAuthService.ts
- * Nothing in the screens needs to change.
+ * Firebase: paste the web config of your project below (Firebase console →
+ * Project settings → Your apps). These values are public by design: they only
+ * say which project to talk to. The data is protected by `firestore.rules`.
+ * While `apiKey` is empty the app runs without a server and keeps everything
+ * on the device. See docs/firebase.md.
  */
+const FIREBASE = {
+  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY ?? '',
+  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN ?? '',
+  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID ?? '',
+  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID ?? '',
+};
+
 export const CONFIG = {
-  AUTH_PROVIDER: (process.env.EXPO_PUBLIC_AUTH_PROVIDER ?? 'local') as 'local' | 'api',
-  API_BASE_URL: process.env.EXPO_PUBLIC_API_URL ?? 'https://api.rihla.app/v1',
-  /** Progress sync to the server (no-op until a backend exists). */
-  SYNC_ENABLED: process.env.EXPO_PUBLIC_SYNC === 'true',
+  FIREBASE,
+  /** True once a Firebase project is configured: real accounts and synced progress. */
+  CLOUD: !!FIREBASE.apiKey && !!FIREBASE.projectId,
+  /** Development only: host of the Firebase emulators, e.g. 127.0.0.1. */
+  EMULATOR_HOST: process.env.EXPO_PUBLIC_FIREBASE_EMULATOR || undefined,
   /** Optional CARTO basemaps key (free at carto.com/basemaps/apikey). Empty = OpenStreetMap tiles. */
   CARTO_KEY: process.env.EXPO_PUBLIC_CARTO_KEY || undefined,
 };

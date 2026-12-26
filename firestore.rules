@@ -1,0 +1,23 @@
+rules_version = '2';
+
+// Paste this in Firebase console → Firestore Database → Rules → Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // A traveller's progress: only they can read or change it.
+    match /progress/{uid} {
+      function isOwner() {
+        return request.auth != null && request.auth.uid == uid;
+      }
+      function isProgress(d) {
+        return d.keys().hasOnly(['visits', 'removed', 'started', 'completed', 'currentCityId', 'resetAt', 'updatedAt'])
+          && d.visits is map && d.visits.size() <= 20000
+          && d.removed is map && d.removed.size() <= 20000
+          && d.started is map && d.completed is map
+          && d.resetAt is string && d.updatedAt is string;
+      }
+      allow read, delete: if isOwner();
+      allow create, update: if isOwner() && isProgress(request.resource.data);
+    }
+    // Everything else stays closed.
+  }
+}

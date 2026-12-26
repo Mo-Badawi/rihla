@@ -25,7 +25,7 @@ First stop: **Istanbul**, with **117 places in 12 districts** (71 of them hidden
 | 🌓 **Themes** | System / Light / Dark (cool mist by day, night-flight navy). Quick toggle in the top bar. |
 | 🔊 **Interactive** | Original sound effects (check, uncheck, district done, city fanfare, journey start), haptics, bouncy buttons, confetti. |
 | 📘 **Passport** | Stats, city stamps, 10 achievements, recent check-ins, your own notes ("memories") per place. |
-| 👤 **Accounts** | Sign up / sign in / forgot password, **skippable**. Works offline today and is backend-ready (see below). |
+| 👤 **Accounts** | Sign up / sign in / forgot password, **skippable**. Runs on Firebase once a project is configured, on the device until then (see below). |
 
 ## Run it
 
@@ -62,8 +62,9 @@ src/
     world.ts                countries & cities registry
     cities/istanbul/        Istanbul: 12 districts, 117 places + 55 activities in EN/AR/TR
   services/
-    auth/                   AuthService interface, LocalAuthService, ApiAuthService
-    sync.ts                 progress sync (offline-first; no-op until the backend exists)
+    auth/                   AuthService interface, FirebaseAuthService, LocalAuthService
+    firebase/               the Firebase connection (web and native)
+    progressSync.ts         live progress sync (offline-first)
     geo.ts                  distances, nearest place, route planner
   components/map/           RouteMap (Leaflet, Expo DOM component) + CityMap wrapper
     feedback.ts             sound effects + haptics
@@ -84,32 +85,12 @@ scripts/generate-sounds.js  synthesises the sound effects (no licensing issues)
 That's it. Progress, routes, celebrations and the passport pick it up automatically.
 A new country is just one more entry in `COUNTRIES`.
 
-## Connecting the backend (later)
+## Accounts and sync (Firebase)
 
-The app is **offline-first** and already talks to an `AuthService` interface.
-When the server is ready, create a `.env` file:
-
-```
-EXPO_PUBLIC_AUTH_PROVIDER=api
-EXPO_PUBLIC_API_URL=https://your-server.com/v1
-EXPO_PUBLIC_SYNC=true
-```
-
-and implement these endpoints (JSON):
-
-| Method | Path | Body | Returns |
-|---|---|---|---|
-| POST | `/auth/signup` | `{ name, email, password }` | `{ user, token }` (409 if email taken) |
-| POST | `/auth/signin` | `{ email, password }` | `{ user, token }` (401 if wrong) |
-| POST | `/auth/signout` | (Bearer token) | 204 |
-| GET | `/auth/me` | (Bearer token) | `{ user, token }` |
-| POST | `/auth/forgot` | `{ email }` | 204 |
-| GET | `/me/progress` | (Bearer token) | `ProgressState` |
-| PUT | `/me/progress` | `ProgressState` | 204 |
-
-`user` = `{ id, name, email, createdAt }`. `ProgressState` is defined in `src/store/progress.tsx`.
-Until then, `LocalAuthService` keeps accounts on the device only, so the whole flow can be
-used and tested today. It is not secure storage, so don't ship it as the real auth.
+Accounts use Firebase Authentication and progress syncs through Cloud Firestore.
+Both switch on when a Firebase project's web config is in `src/config.ts`; until
+then `LocalAuthService` keeps accounts on the device only. Setup steps and how
+syncing works: [docs/firebase.md](docs/firebase.md).
 
 ## Roadmap
 
@@ -120,7 +101,7 @@ used and tested today. It is not secure storage, so don't ship it as the real au
 - [ ] Walking/transit times from a routing API
 - [ ] More Turkish cities: Cappadocia, Bursa, Trabzon, Antalya, İzmir
 - [ ] Then the world 🌍
-- [ ] Backend: accounts + cloud sync, photos per check-in
+- [ ] Switch on Firebase (accounts + cloud sync), photos per check-in
 
 ## Map tiles
 

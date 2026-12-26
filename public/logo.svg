@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" role="img" aria-label="Rihla">
+  <title>Rihla</title>
+  <rect width="40" height="40" rx="11" fill="#2036E8"/>
+  <path d="M12 30 V10.5 H20.5 A6.2 6.2 0 0 1 20.5 22.9 H12 M19.5 23 L28 30" fill="none" stroke="#FFBF1F" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="12" cy="30" r="4.2" fill="#FFFFFF"/>
+  <circle cx="28.5" cy="30" r="4.8" fill="#FF5A1F" stroke="#FFFFFF" stroke-width="2.4"/>
+</svg>

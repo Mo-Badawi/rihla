@@ -1,3 +1,4 @@
+import { LogoMark } from '@/components/Screen';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ActivityIndicator, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -38,9 +39,12 @@ export default function MapScreen() {
       <Row style={[styles.top, { top: insets.top + 10 }]} gap={10}>
         <IconButton name="arrow-back" accessibilityLabel="back" onPress={() => (router.canGoBack() ? router.back() : router.replace(`/city/${city.id}`))} />
         <View style={[styles.pill, { backgroundColor: colors.surface }]}>
-          <Txt variant="small" style={{ fontWeight: '600' }}>
-            {l(city.name)} · {stats.done}/{stats.total}
-          </Txt>
+          <Row gap={8}>
+            <LogoMark size={26} />
+            <Txt variant="small" style={{ fontWeight: '600' }}>
+              {l(city.name)} · {stats.done}/{stats.total}
+            </Txt>
+          </Row>
           <View style={{ width: 90 }}>
             <ProgressBar pct={stats.pct} height={10} />
           </View>

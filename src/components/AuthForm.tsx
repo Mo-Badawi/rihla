@@ -14,12 +14,14 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const ERR: Record<AuthError['code'], StringKey> = {
   invalid_credentials: 'errInvalidCredentials',
   email_taken: 'errEmailTaken',
+  weak_password: 'errWeakPassword',
+  too_many_requests: 'errTooMany',
   network: 'errNetwork',
   unknown: 'errUnknown',
 };
 
 export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
-  const { t, colors, set, onboarded } = useSettings();
+  const { t, colors, set, onboarded, lang } = useSettings();
   const auth = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -68,8 +70,18 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
       setErrors({ email: t('enterEmailFirst') });
       return;
     }
-    await auth.requestPasswordReset(email).catch(() => {});
     setErrors({});
+    setInfo('');
+    try {
+      await auth.requestPasswordReset(email, lang);
+    } catch (err) {
+      const code = err instanceof AuthError ? err.code : 'unknown';
+      // An unknown address gets the same answer as a known one, so nobody can test who has an account.
+      if (code !== 'invalid_credentials') {
+        setErrors({ form: t(ERR[code]) });
+        return;
+      }
+    }
     setInfo(t('resetSent'));
   };
 
@@ -169,7 +181,7 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
 
         {!onboarded && <Button title={t('continueGuest')} kind="ghost" icon="walk-outline" onPress={done} />}
 
-        {CONFIG.AUTH_PROVIDER === 'local' && (
+        {!CONFIG.CLOUD && (
           <Row gap={8} style={{ opacity: 0.8 }}>
             <Icon name="information-circle-outline" size={16} color={colors.textDim} />
             <Txt variant="small" dim style={{ flex: 1 }}>

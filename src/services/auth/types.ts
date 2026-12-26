@@ -7,13 +7,13 @@ export interface User {
 
 export interface Session {
   user: User;
-  /** JWT / opaque token from the backend. Local mode uses a fake token. */
-  token: string;
 }
 
 export type AuthErrorCode =
   | 'invalid_credentials'
   | 'email_taken'
+  | 'weak_password'
+  | 'too_many_requests'
   | 'network'
   | 'unknown';
 
@@ -25,13 +25,14 @@ export class AuthError extends Error {
 
 /**
  * Every auth backend implements this. Screens only talk to this interface,
- * so swapping local → real server is a one-line config change.
+ * so on-device accounts and Firebase are interchangeable (see config.ts).
  */
 export interface AuthService {
   signUp(input: { name: string; email: string; password: string }): Promise<Session>;
   signIn(input: { email: string; password: string }): Promise<Session>;
   signOut(session: Session): Promise<void>;
-  /** Restore a saved session (e.g. validate/refresh the token). */
+  /** Restore a saved session (null = no longer signed in). */
   restore(session: Session): Promise<Session | null>;
-  requestPasswordReset(email: string): Promise<void>;
+  /** `lang`: language of the email. */
+  requestPasswordReset(email: string, lang?: string): Promise<void>;
 }

@@ -9,6 +9,6 @@ export async function loadJSON<T>(key: string, fallback: T): Promise<T> {
   }
 }
 
-export function saveJSON(key: string, value: unknown): void {
-  AsyncStorage.setItem(key, JSON.stringify(value)).catch(() => {});
+export function saveJSON(key: string, value: unknown): Promise<void> {
+  return AsyncStorage.setItem(key, JSON.stringify(value)).catch(() => {});
 }

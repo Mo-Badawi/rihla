@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AuthError, type AuthService, type Session, type User } from './types';
 
 /**
- * On-device auth used until the backend exists. Accounts live only on this
+ * On-device auth used while no Firebase project is configured. Accounts live only on this
  * device. It is NOT secure storage of passwords: it exists so the full
  * sign-up/sign-in flow can be designed and tested today.
  */
@@ -32,7 +32,6 @@ async function load(): Promise<Stored[]> {
 const delay = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const toSession = ({ passwordHash: _p, ...user }: Stored): Session => ({
   user,
-  token: `local.${user.id}`,
 });
 
 export class LocalAuthService implements AuthService {

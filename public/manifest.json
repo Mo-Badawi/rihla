@@ -1,0 +1,17 @@
+{
+  "id": "/rihla/",
+  "name": "Rihla",
+  "short_name": "Rihla",
+  "description": "Check off every place worth seeing, starting with Istanbul.",
+  "start_url": "/rihla/",
+  "scope": "/rihla/",
+  "display": "standalone",
+  "theme_color": "#2036E8",
+  "background_color": "#EAF0F6",
+  "icons": [
+    { "src": "/rihla/logo.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "/rihla/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/rihla/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/rihla/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

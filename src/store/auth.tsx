@@ -8,7 +8,7 @@ interface AuthCtx {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (name: string, email: string, password: string) => Promise<void>;
   signOut: () => Promise<void>;
-  requestPasswordReset: (email: string) => Promise<void>;
+  requestPasswordReset: (email: string, lang?: string) => Promise<void>;
 }
 
 const KEY = 'rihla.session.v1';
@@ -41,7 +41,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (session) await authService.signOut(session);
         persist(null);
       },
-      requestPasswordReset: (email) => authService.requestPasswordReset(email),
+      requestPasswordReset: (email, lang) => authService.requestPasswordReset(email, lang),
     }),
     [session, ready, persist],
   );

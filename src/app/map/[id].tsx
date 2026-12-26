@@ -23,7 +23,10 @@ export default function MapScreen() {
 
   if (!city) return null;
   const stats = progress.cityStats(city);
-  const next = nearest(start, city.places.filter((p) => !progress.visits[p.id]));
+  const next = nearest(
+    start,
+    city.places.filter((p) => !progress.visits[p.id]),
+  );
   const units = { m: t('m'), km: t('km') };
   const fromLabel = kind === 'here' ? t('fromHere') : kind === 'last' ? t('fromLast') : t('fromCenter');
 
@@ -34,12 +37,12 @@ export default function MapScreen() {
       {/* Top bar */}
       <Row style={[styles.top, { top: insets.top + 10 }]} gap={10}>
         <IconButton name="arrow-back" accessibilityLabel="back" onPress={() => (router.canGoBack() ? router.back() : router.replace(`/city/${city.id}`))} />
-        <View style={[styles.pill, { backgroundColor: colors.surface, borderColor: colors.border, borderBottomColor: colors.borderStrong }]}>
-          <Txt variant="small" style={{ fontWeight: '900' }}>
-            {city.emoji} {l(city.name)} · {stats.done}/{stats.total}
+        <View style={[styles.pill, { backgroundColor: colors.surface }]}>
+          <Txt variant="small" style={{ fontWeight: '600' }}>
+            {l(city.name)} · {stats.done}/{stats.total}
           </Txt>
           <View style={{ width: 90 }}>
-            <ProgressBar pct={stats.pct} height={7} />
+            <ProgressBar pct={stats.pct} height={10} />
           </View>
         </View>
         <IconButton onPress={locate} disabled={locating} accessibilityLabel={t('useMyLocation')}>
@@ -49,15 +52,19 @@ export default function MapScreen() {
 
       {/* Next stop card */}
       <View style={[styles.bottom, { bottom: insets.bottom + 14 }]}>
-        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, borderBottomColor: colors.borderStrong }]}>
+        <View style={[styles.card, { backgroundColor: colors.surface }]}>
           {next ? (
             <Row gap={12}>
               <Bouncy style={{ flex: 1, gap: 2 }} onPress={() => router.push(`/place/${next.place.id}`)}>
                 <Row gap={6}>
                   <Icon name="navigate-circle" size={16} color={colors.accent} />
-                  <Txt variant="label" color={colors.accent}>{t('closestNext')}</Txt>
+                  <Txt variant="label" color={colors.accentInk}>
+                    {t('closestNext')}
+                  </Txt>
                 </Row>
-                <Txt variant="h2" numberOfLines={1}>{l(next.place.name)}</Txt>
+                <Txt variant="h2" numberOfLines={1}>
+                  {l(next.place.name)}
+                </Txt>
                 <Txt variant="small" dim>
                   {formatDistance(next.km, units)} {fromLabel}
                 </Txt>
@@ -65,9 +72,15 @@ export default function MapScreen() {
               <CheckButton placeId={next.place.id} size={44} />
             </Row>
           ) : (
-            <Txt variant="h2" center>🏆 {t('allVisited')}</Txt>
+            <Txt variant="h2" center>
+              🏆 {t('allVisited')}
+            </Txt>
           )}
-          {denied && <Txt variant="small" color={colors.danger}>{t('locationDenied')}</Txt>}
+          {denied && (
+            <Txt variant="small" color={colors.danger}>
+              {t('locationDenied')}
+            </Txt>
+          )}
         </View>
       </View>
     </View>
@@ -76,7 +89,7 @@ export default function MapScreen() {
 
 const styles = StyleSheet.create({
   top: { position: 'absolute', left: 14, right: 14, justifyContent: 'space-between', zIndex: 1000 },
-  pill: { flexShrink: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, alignItems: 'center', gap: 4, borderWidth: 2, borderBottomWidth: 4 },
+  pill: { flexShrink: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, alignItems: 'center', gap: 4 },
   bottom: { position: 'absolute', left: 14, right: 14, alignItems: 'center', zIndex: 1000 },
-  card: { width: '100%', maxWidth: 520, borderRadius: 24, padding: 14, borderWidth: 2, borderBottomWidth: 5, gap: 6 },
+  card: { width: '100%', maxWidth: 520, borderRadius: 20, padding: 18, gap: 6 },
 });

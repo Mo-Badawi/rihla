@@ -1,13 +1,12 @@
 /**
- * Rihla UI kit, built on the Sarman design system.
+ * Rihla UI kit: "tickets and stamps".
  *
- * Cards are glazed tiles (2px rim, solid bottom edge), buttons are tactile
- * (a solid edge under the face; pressing pushes the face down), chips are
- * pills, and the page sits on İznik tiles behind a calm "paper" panel.
+ * Paper-travel pieces, drawn flat: tickets with punched notches and a
+ * perforation, postage stamps, a departure board for numbers, route lines for
+ * progress, and round pill buttons. No gradients, no textures, no 3D edges.
  * Every screen is built from these pieces only, so the app stays consistent.
  */
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useId, useState, type ComponentProps, type ReactNode } from 'react';
 import {
   ActivityIndicator,
@@ -16,45 +15,50 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
   type StyleProp,
   type TextProps,
   type TextStyle,
   type ViewStyle,
 } from 'react-native';
-import Svg, { Circle, Defs, Ellipse, G, Path, Pattern, Rect } from 'react-native-svg';
+import Svg, { Circle, Defs, Line, Path, Pattern, Rect } from 'react-native-svg';
 import { playSound, vibrate } from '@/services/feedback';
 import { useSettings } from '@/store/settings';
-import { tone as toneOf, type Palette, type Tone, type ToneName } from '@/theme/colors';
+import { BRAND, tone as toneOf, type Palette, type ToneName } from '@/theme/colors';
 import { fontFor } from '@/theme/fonts';
 
 export type IconName = ComponentProps<typeof Ionicons>['name'];
 export type { ToneName };
+export { BRAND };
 
 /** `#RRGGBB` + alpha (0–1) → `#RRGGBBAA`. */
 export const alpha = (hex: string, a: number) =>
-  hex.length === 7 ? hex + Math.round(a * 255).toString(16).padStart(2, '0') : hex;
+  hex.length === 7
+    ? hex +
+      Math.round(a * 255)
+        .toString(16)
+        .padStart(2, '0')
+    : hex;
 
-/** Rim and edge sizes shared by every surface. */
-export const RIM = 2;
-export const EDGE = 4;
-/** rounded-xl / 2xl / 3xl, as in Sarman. */
-export const RADIUS = { sm: 14, md: 20, lg: 28, xl: 32 };
+export const RADIUS = { sm: 10, md: 14, lg: 20, xl: 28 };
 
 /* ─────────────────────────── Text ─────────────────────────── */
 
 type Variant = 'hero' | 'display' | 'title' | 'h2' | 'h3' | 'body' | 'small' | 'tiny' | 'label';
 const VARIANTS: Record<Variant, TextStyle> = {
-  hero: { fontSize: 40, fontWeight: '900', lineHeight: 46, letterSpacing: -1 },
-  display: { fontSize: 30, fontWeight: '800', lineHeight: 36, letterSpacing: -0.6 },
-  title: { fontSize: 24, fontWeight: '800', lineHeight: 30, letterSpacing: -0.4 },
-  h2: { fontSize: 19, fontWeight: '800', lineHeight: 25, letterSpacing: -0.2 },
-  h3: { fontSize: 16, fontWeight: '700', lineHeight: 21 },
+  hero: { fontSize: 52, fontWeight: '800', lineHeight: 54, letterSpacing: -1.6 },
+  display: { fontSize: 34, fontWeight: '800', lineHeight: 38, letterSpacing: -0.9 },
+  title: { fontSize: 25, fontWeight: '800', lineHeight: 30, letterSpacing: -0.5 },
+  h2: { fontSize: 20, fontWeight: '700', lineHeight: 25, letterSpacing: -0.3 },
+  h3: { fontSize: 16, fontWeight: '600', lineHeight: 21 },
   body: { fontSize: 16, fontWeight: '400', lineHeight: 25 },
-  small: { fontSize: 13, fontWeight: '500', lineHeight: 18 },
-  tiny: { fontSize: 11, fontWeight: '600', lineHeight: 14 },
-  label: { fontSize: 12, fontWeight: '800', lineHeight: 16, letterSpacing: 1.2, textTransform: 'uppercase' },
+  small: { fontSize: 13.5, fontWeight: '400', lineHeight: 19 },
+  tiny: { fontSize: 12, fontWeight: '500', lineHeight: 15 },
+  label: { fontSize: 13, fontWeight: '600', lineHeight: 17 },
 };
+/** Variants set in the poster face. */
+const POSTER = new Set<Variant>(['hero', 'display', 'title', 'h2']);
 
 export function Txt({
   variant = 'body',
@@ -79,7 +83,7 @@ export function Txt({
         },
         style,
         // Each weight is a separate font file; never let the platform fake a bold.
-        { fontFamily: fontFor(flat.fontWeight, isRTL), fontWeight: 'normal' },
+        { fontFamily: fontFor(flat.fontWeight, isRTL, POSTER.has(variant)), fontWeight: 'normal' },
         // Arabic: letter-spacing breaks joining, and the script needs taller lines.
         isRTL ? { letterSpacing: 0, textTransform: 'none' } : null,
         isRTL && flat.lineHeight ? { lineHeight: flat.lineHeight + Math.round(size * 0.25) } : null,
@@ -88,7 +92,7 @@ export function Txt({
   );
 }
 
-/** Font style for text that isn't a <Txt> (inputs, tab labels). */
+/** Font style for text that isn't a <Txt> (inputs). */
 export function useFont(weight: TextStyle['fontWeight'] = '500'): TextStyle {
   const { isRTL } = useSettings();
   return { fontFamily: fontFor(weight, isRTL), fontWeight: 'normal' };
@@ -101,18 +105,12 @@ const DIRECTIONAL = new Set<string>(['chevron-forward', 'chevron-back', 'arrow-f
 export function Icon({ name, size = 20, color, style }: { name: IconName; size?: number; color?: string; style?: StyleProp<TextStyle> }) {
   const { colors, isRTL } = useSettings();
   const flip = isRTL && DIRECTIONAL.has(name as string);
-  return (
-    <Ionicons
-      name={name}
-      size={size}
-      color={color ?? colors.text}
-      style={[flip ? { transform: [{ scaleX: -1 }] } : null, style]}
-    />
-  );
+  return <Ionicons name={name} size={size} color={color ?? colors.text} style={[flip ? { transform: [{ scaleX: -1 }] } : null, style]} />;
 }
 
-/* ─────────────────────────── Pressable with bounce ─────────────────────────── */
+/* ─────────────────────────── Pressable ─────────────────────────── */
 
+/** Any tappable thing: dips a little when pressed, lifts a little under a mouse. */
 export function Bouncy({
   onPress,
   children,
@@ -120,6 +118,8 @@ export function Bouncy({
   sound = true,
   disabled,
   accessibilityLabel,
+  accessibilityRole = 'button',
+  accessibilityState,
 }: {
   onPress?: () => void;
   children: ReactNode;
@@ -127,12 +127,15 @@ export function Bouncy({
   sound?: boolean;
   disabled?: boolean;
   accessibilityLabel?: string;
+  accessibilityRole?: 'button' | 'tab' | 'link';
+  accessibilityState?: { checked?: boolean; selected?: boolean };
 }) {
   const s = useSettings();
   const [scale] = useState(() => new Animated.Value(1));
-  const to = (v: number) =>
-    Animated.spring(scale, { toValue: v, useNativeDriver: true, speed: 40, bounciness: 8 }).start();
-  // Flex sizing must live on the outer Pressable, or `flex: 1` children collapse.
+  const [lift] = useState(() => new Animated.Value(0));
+  const press = (v: number) => Animated.spring(scale, { toValue: v, useNativeDriver: true, speed: 40, bounciness: 6 }).start();
+  const hover = (v: number) => Animated.timing(lift, { toValue: v, duration: 120, useNativeDriver: true }).start();
+  // Sizing must live on the outer Pressable, or `flex: 1` children collapse.
   const flat = StyleSheet.flatten(style) ?? {};
   const outer: ViewStyle = {
     flex: flat.flex,
@@ -140,74 +143,19 @@ export function Bouncy({
     flexShrink: flat.flexShrink,
     flexBasis: flat.flexBasis,
     alignSelf: flat.alignSelf,
+    maxWidth: flat.maxWidth,
   };
   return (
     <Pressable
       style={outer}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      disabled={disabled}
-      onPressIn={() => to(0.97)}
-      onPressOut={() => to(1)}
-      onPress={() => {
-        if (sound) {
-          playSound('tap', s.sound);
-          vibrate('tap', s.haptics);
-        }
-        onPress?.();
-      }}
-    >
-      <Animated.View style={[style, { transform: [{ scale }] }, disabled && { opacity: 0.45 }]}>{children}</Animated.View>
-    </Pressable>
-  );
-}
-
-/* ─────────────────────────── 3D press surface ─────────────────────────── */
-
-/**
- * A face sitting on a solid edge, like a glazed tile. Pressing pushes the
- * face down onto its edge. Used by buttons, the check button and tiles.
- */
-export function Press3D({
-  onPress,
-  face,
-  edge,
-  border,
-  radius = RADIUS.md,
-  depth = EDGE,
-  children,
-  style,
-  faceStyle,
-  disabled,
-  sound = true,
-  accessibilityLabel,
-  accessibilityState,
-}: {
-  onPress?: () => void;
-  face: string;
-  edge: string;
-  border?: string;
-  radius?: number;
-  depth?: number;
-  children: ReactNode;
-  style?: StyleProp<ViewStyle>;
-  faceStyle?: StyleProp<ViewStyle>;
-  disabled?: boolean;
-  sound?: boolean;
-  accessibilityLabel?: string;
-  accessibilityState?: { checked?: boolean; selected?: boolean };
-}) {
-  const s = useSettings();
-  const [y] = useState(() => new Animated.Value(0));
-  const to = (v: number) => Animated.timing(y, { toValue: v, duration: 80, useNativeDriver: true }).start();
-  return (
-    <Pressable
-      accessibilityRole="button"
+      accessibilityRole={accessibilityRole}
       accessibilityLabel={accessibilityLabel}
       accessibilityState={accessibilityState}
       disabled={disabled}
-      onPressIn={() => to(depth)}
-      onPressOut={() => to(0)}
+      onPressIn={() => press(0.97)}
+      onPressOut={() => press(1)}
+      onHoverIn={() => hover(-2)}
+      onHoverOut={() => hover(0)}
       onPress={() => {
         if (sound) {
           playSound('tap', s.sound);
@@ -215,51 +163,38 @@ export function Press3D({
         }
         onPress?.();
       }}
-      style={[{ paddingBottom: depth, opacity: disabled ? 0.45 : 1 }, style]}
     >
-      <View style={[StyleSheet.absoluteFill, { top: depth, backgroundColor: edge, borderRadius: radius }]} />
-      <Animated.View
-        style={[
-          { backgroundColor: face, borderRadius: radius, transform: [{ translateY: y }] },
-          border ? { borderWidth: RIM, borderColor: border } : null,
-          faceStyle,
-        ]}
-      >
-        {children}
-      </Animated.View>
+      <Animated.View style={[style, { transform: [{ translateY: lift }, { scale }] }, disabled && { opacity: 0.45 }]}>{children}</Animated.View>
     </Pressable>
   );
 }
 
 /* ─────────────────────────── Button ─────────────────────────── */
 
-export type ButtonKind = 'primary' | 'accent' | 'gold' | 'success' | 'danger' | 'ghost' | 'soft' | 'glass' | 'link';
+export type ButtonKind = 'primary' | 'accent' | 'success' | 'danger' | 'ghost' | 'soft' | 'onColor' | 'link';
 
-/** The face, edge and text colours of each button kind (`.btn-*` in Sarman). */
-function buttonColors(c: Palette, kind: ButtonKind) {
-  const t = (n: ToneName) => toneOf(c, n);
+function buttonColors(c: Palette, kind: ButtonKind): { face: string; fg: string; border?: string } {
   switch (kind) {
     case 'primary':
-      return { face: c.primary, edge: c.primaryInk, fg: c.primaryText };
+      return { face: c.primary, fg: c.primaryText };
     case 'accent':
-      return { face: c.accent, edge: c.accentInk, fg: t('accent').on };
-    case 'gold':
-      return { face: c.must, edge: c.mustDeep, fg: '#3C2600' };
+      return { face: c.accent, fg: BRAND.ink };
     case 'success':
-      return { face: c.success, edge: c.successInk, fg: t('success').on };
+      return { face: c.success, fg: toneOf(c, 'success').on };
     case 'danger':
-      return { face: c.dangerBg, edge: alpha(c.danger, 0.4), fg: c.danger, border: alpha(c.danger, 0.3) };
+      return { face: 'transparent', fg: c.danger, border: c.danger };
     case 'soft':
-      return { face: c.primarySoft, edge: alpha(c.primary, 0.35), fg: t('primary').onSoft };
-    case 'glass':
-      return { face: 'rgba(255,255,255,0.18)', edge: 'rgba(0,0,0,0.25)', fg: '#FFFFFF', border: 'rgba(255,255,255,0.4)' };
+      return { face: c.primarySoft, fg: c.primaryInk };
+    case 'onColor':
+      return { face: '#FFFFFF', fg: BRAND.ink };
     case 'link':
-      return { face: 'transparent', edge: 'transparent', fg: c.primary };
+      return { face: 'transparent', fg: c.primary };
     default:
-      return { face: c.surface, edge: c.borderStrong, fg: c.text, border: c.border };
+      return { face: 'transparent', fg: c.text, border: c.text };
   }
 }
 
+/** Pill button. A trailing icon sits in its own punched disc. */
 export function Button({
   title,
   onPress,
@@ -269,11 +204,9 @@ export function Button({
   loading,
   disabled,
   style,
-  color,
   size = 'md',
 }: {
   title: string;
-  color?: string;
   onPress?: () => void;
   kind?: ButtonKind;
   icon?: IconName;
@@ -284,44 +217,67 @@ export function Button({
   style?: StyleProp<ViewStyle>;
   size?: 'lg' | 'md' | 'sm';
 }) {
-  const { colors } = useSettings();
+  const { colors, flip } = useSettings();
   const p = buttonColors(colors, kind);
-  const fg = color ?? p.fg;
-  const h = size === 'lg' ? 56 : size === 'sm' ? 40 : 50;
+  const h = size === 'lg' ? 58 : size === 'sm' ? 40 : 48;
   const fs = size === 'lg' ? 17 : size === 'sm' ? 14 : 15;
+  const solid = p.face !== 'transparent';
+  const disc = h - 18;
   return (
-    <Press3D
+    <Bouncy
       onPress={onPress}
       disabled={disabled || loading}
-      face={p.face}
-      edge={p.edge}
-      border={p.border}
-      radius={size === 'sm' ? RADIUS.sm : RADIUS.md}
-      depth={kind === 'link' ? 0 : EDGE}
-      style={style}
       accessibilityLabel={title}
-      faceStyle={{ minHeight: h, paddingHorizontal: size === 'sm' ? 14 : 22, alignItems: 'center', justifyContent: 'center' }}
+      style={[
+        {
+          minHeight: h,
+          borderRadius: h / 2,
+          backgroundColor: p.face,
+          borderWidth: p.border ? 1.5 : 0,
+          borderColor: p.border,
+          paddingHorizontal: size === 'sm' ? 16 : 22,
+          justifyContent: 'center',
+        },
+        style,
+      ]}
     >
       {loading ? (
-        <ActivityIndicator color={fg} />
+        <ActivityIndicator color={p.fg} />
       ) : (
-        <Row gap={8} style={{ justifyContent: 'center' }}>
-          {icon && <Icon name={icon} size={fs + 4} color={fg} />}
-          <Txt color={fg} center numberOfLines={1} style={{ fontSize: fs, lineHeight: fs + 6, fontWeight: '800', letterSpacing: 0.3, flexShrink: 1 }}>
+        <Row gap={10} style={{ justifyContent: 'center' }}>
+          {icon && <Icon name={icon} size={fs + 4} color={p.fg} />}
+          <Txt color={p.fg} center numberOfLines={1} style={{ fontSize: fs, lineHeight: fs + 6, fontWeight: '600', flexShrink: 1 }}>
             {title}
           </Txt>
-          {iconEnd && <Icon name={iconEnd} size={fs + 3} color={fg} />}
+          {iconEnd &&
+            (solid ? (
+              <View
+                style={{
+                  width: disc,
+                  height: disc,
+                  borderRadius: disc / 2,
+                  backgroundColor: p.fg,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  [flip ? 'marginRight' : 'marginLeft']: 4,
+                  [flip ? 'marginLeft' : 'marginRight']: -12,
+                }}
+              >
+                <Icon name={iconEnd} size={fs + 2} color={p.face} />
+              </View>
+            ) : (
+              <Icon name={iconEnd} size={fs + 3} color={p.fg} />
+            ))}
         </Row>
       )}
-    </Press3D>
+    </Bouncy>
   );
 }
 
-/** Square 3D icon button (back, locate, close): rounded-xl, like Sarman's toolbar buttons. */
+/** Round icon button (back, theme, locate, close). */
 export function IconButton({
   name,
   onPress,
-  kind = 'ghost',
   size = 44,
   accessibilityLabel,
   disabled,
@@ -329,64 +285,141 @@ export function IconButton({
 }: {
   name?: IconName;
   onPress?: () => void;
-  kind?: 'ghost' | 'glass' | 'primary' | 'soft';
   size?: number;
   accessibilityLabel?: string;
   disabled?: boolean;
   children?: ReactNode;
 }) {
   const { colors } = useSettings();
-  const p = buttonColors(colors, kind);
   return (
-    <Press3D
+    <Bouncy
       onPress={onPress}
-      face={p.face}
-      edge={p.edge}
-      border={p.border}
-      radius={RADIUS.sm}
-      depth={3}
       disabled={disabled}
       accessibilityLabel={accessibilityLabel}
-      faceStyle={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}
+      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' }}
     >
-      {children ?? (name && <Icon name={name} size={size * 0.46} color={p.fg} />)}
-    </Press3D>
+      {children ?? (name && <Icon name={name} size={size * 0.46} color={colors.text} />)}
+    </Bouncy>
   );
 }
 
 /* ─────────────────────────── Card ─────────────────────────── */
 
-/** Soft, rounded card with a 2px rim and a solid bottom edge, like a glazed tile (`.card`). */
-export function Card({
-  children,
-  style,
-  tone,
-  flat,
-}: {
-  children: ReactNode;
-  style?: StyleProp<ViewStyle>;
-  /** Tinted card: soft background with a coloured rim. */
-  tone?: ToneName;
-  /** No bottom edge (for cards inside cards). */
-  flat?: boolean;
-}) {
+/** A plain sheet of paper: flat, no outline, no shadow. */
+export function Card({ children, style, tone }: { children: ReactNode; style?: StyleProp<ViewStyle>; tone?: ToneName }) {
   const { colors } = useSettings();
-  const t: Tone | null = tone ? toneOf(colors, tone) : null;
-  return (
-    <View
-      style={[
-        styles.card,
-        {
-          backgroundColor: t ? t.soft : colors.surface,
-          borderColor: t ? alpha(t.main, 0.3) : colors.border,
-          borderBottomColor: t ? alpha(t.main, 0.5) : colors.borderStrong,
-          borderBottomWidth: flat ? RIM : RIM + 2,
-        },
-        style,
-      ]}
-    >
-      {children}
+  return <View style={[styles.card, { backgroundColor: tone ? toneOf(colors, tone).soft : colors.surface }, style]}>{children}</View>;
+}
+
+/* ─────────────────────────── Ticket ─────────────────────────── */
+
+/** The tear line between two parts of a ticket: dots, with a punched notch at each end. */
+function Perforation({ vertical, notch, dot, r }: { vertical: boolean; notch: string; dot: string; r: number }) {
+  const hole: ViewStyle = { position: 'absolute', width: r * 2, height: r * 2, borderRadius: r, backgroundColor: notch };
+  const line = { stroke: dot, strokeWidth: 2.5, strokeDasharray: '0.1 8', strokeLinecap: 'round' as const };
+  return vertical ? (
+    <View pointerEvents="none" style={{ width: 0, zIndex: 2 }}>
+      <Svg width={4} height="100%" style={{ position: 'absolute', left: -2, top: 0 }}>
+        <Line x1={2} y1={r + 6} x2={2} y2="100%" {...line} />
+      </Svg>
+      <View style={[hole, { left: -r, top: -r }]} />
+      <View style={[hole, { left: -r, bottom: -r }]} />
     </View>
+  ) : (
+    <View pointerEvents="none" style={{ height: 0, zIndex: 2 }}>
+      <Svg height={4} width="100%" style={{ position: 'absolute', top: -2, left: 0 }}>
+        <Line y1={2} x1={r + 6} y2={2} x2="100%" {...line} />
+      </Svg>
+      <View style={[hole, { top: -r, left: -r }]} />
+      <View style={[hole, { top: -r, right: -r }]} />
+    </View>
+  );
+}
+
+/**
+ * A ticket: the main part and a tear-off stub. Side by side (`row`) or with
+ * the stub underneath. The notches are punched through to the page colour.
+ */
+export function Ticket({
+  main,
+  stub,
+  row,
+  stubFirst,
+  color,
+  stubColor,
+  dot,
+  notch,
+  r = 11,
+  stubStyle,
+  style,
+}: {
+  main: ReactNode;
+  stub: ReactNode;
+  row?: boolean;
+  stubFirst?: boolean;
+  color?: string;
+  stubColor?: string;
+  dot?: string;
+  notch?: string;
+  r?: number;
+  stubStyle?: StyleProp<ViewStyle>;
+  style?: StyleProp<ViewStyle>;
+}) {
+  const { colors, flip } = useSettings();
+  const a = (
+    <View key="main" style={[{ backgroundColor: color ?? colors.surface }, row ? { flex: 1, minWidth: 0 } : null]}>
+      {main}
+    </View>
+  );
+  const b = (
+    <View key="stub" style={[{ backgroundColor: stubColor ?? color ?? colors.surface }, stubStyle]}>
+      {stub}
+    </View>
+  );
+  const tear = <Perforation key="tear" vertical={!!row} notch={notch ?? colors.bg} dot={dot ?? colors.border} r={r} />;
+  return (
+    <View style={[{ borderRadius: RADIUS.lg, overflow: 'hidden', flexDirection: row ? (flip ? 'row-reverse' : 'row') : 'column' }, style]}>
+      {stubFirst ? [b, tear, a] : [a, tear, b]}
+    </View>
+  );
+}
+
+/** Decorative barcode; the bars come from the text, so each one is different. */
+export function Barcode({ seed, height = 40, color }: { seed: string; height?: number; color?: string }) {
+  const { colors } = useSettings();
+  let h = hash(seed) || 7;
+  let x = 0;
+  const bars: { x: number; w: number }[] = [];
+  while (x < 150) {
+    h = (h * 1103515245 + 12345) & 0x7fffffff;
+    const w = 1 + ((h >> 8) % 4);
+    bars.push({ x, w });
+    x += w + 1.5 + ((h >> 14) % 3);
+  }
+  return (
+    <Svg width={156} height={height} accessibilityElementsHidden>
+      {bars.map((b) => (
+        <Rect key={b.x} x={b.x} y={0} width={b.w} height={height} fill={color ?? colors.text} />
+      ))}
+    </Svg>
+  );
+}
+
+/** Airmail edge: slanted ultramarine and orange stripes. */
+export function Airmail({ height = 10 }: { height?: number }) {
+  const { colors } = useSettings();
+  const id = 'air' + useId().replace(/[^a-zA-Z0-9]/g, '');
+  return (
+    <Svg width="100%" height={height}>
+      <Defs>
+        <Pattern id={id} width={56} height={10} patternUnits="userSpaceOnUse">
+          <Rect width={56} height={10} fill={colors.surface} />
+          <Path d="M6 0h16l-6 10H0z" fill={BRAND.ultra} />
+          <Path d="M34 0h16l-6 10H28z" fill={BRAND.orange} />
+        </Pattern>
+      </Defs>
+      <Rect width="100%" height={height} fill={`url(#${id})`} />
+    </Svg>
   );
 }
 
@@ -394,32 +427,28 @@ export function Card({
 
 export function Row({ children, style, gap = 8 }: { children: ReactNode; style?: StyleProp<ViewStyle>; gap?: number }) {
   const { flip } = useSettings();
-  return (
-    <View style={[{ flexDirection: flip ? 'row-reverse' : 'row', alignItems: 'center', gap }, style]}>{children}</View>
-  );
+  return <View style={[{ flexDirection: flip ? 'row-reverse' : 'row', alignItems: 'center', gap }, style]}>{children}</View>;
 }
 
 /* ─────────────────────────── Headings ─────────────────────────── */
 
-export function SectionTitle({ title, emoji, right }: { title: string; emoji?: string; right?: ReactNode }) {
+export function SectionTitle({ title, right }: { title: string; right?: ReactNode }) {
   return (
-    <Row gap={10} style={{ marginTop: 8 }}>
-      {emoji && <Illustration emoji={emoji} size="sm" />}
-      <Txt variant="h2" style={{ flex: 1 }}>{title}</Txt>
+    <Row gap={12} style={{ marginTop: 14 }}>
+      <Txt variant="title" style={{ flex: 1 }}>
+        {title}
+      </Txt>
       {right}
     </Row>
   );
 }
 
-/** Page title with an illustration tile, like Sarman's `PageHeader`. */
-export function PageHeader({ title, subtitle, emoji, eyebrow, right }: { title: string; subtitle?: string; emoji?: string; eyebrow?: string; right?: ReactNode }) {
-  const { colors } = useSettings();
+export function PageHeader({ title, subtitle, right }: { title: string; subtitle?: string; right?: ReactNode }) {
+  const wide = useWindowIsWide();
   return (
-    <Row gap={14} style={{ alignItems: 'flex-start' }}>
-      {emoji && <Illustration emoji={emoji} size="md" />}
-      <View style={{ flex: 1, gap: 2 }}>
-        {eyebrow && <Txt variant="label" color={colors.primary}>{eyebrow}</Txt>}
-        <Txt variant="display">{title}</Txt>
+    <Row gap={14}>
+      <View style={{ flex: 1, gap: 4 }}>
+        <Txt variant={wide ? 'hero' : 'display'}>{title}</Txt>
         {subtitle && <Txt dim>{subtitle}</Txt>}
       </View>
       {right}
@@ -427,25 +456,11 @@ export function PageHeader({ title, subtitle, emoji, eyebrow, right }: { title: 
   );
 }
 
-/* ─────────────────────────── Illustration tile ─────────────────────────── */
+function useWindowIsWide() {
+  return useWindowDimensions().width >= 1024;
+}
 
-// İznik ceramic glazes: turquoise, cobalt, coral, saffron, emerald, tulip pink
-const GLAZES_LIGHT: [string, string][] = [
-  ['#D6EFED', '#B8E3DF'],
-  ['#DFE6F8', '#C6D3F2'],
-  ['#FBE2D9', '#F6CABA'],
-  ['#FAEFCF', '#F3DCA0'],
-  ['#DCF0E2', '#C3E4CD'],
-  ['#F9E1E7', '#F2C9D4'],
-];
-const GLAZES_DARK: [string, string][] = [
-  ['#0F3A40', '#0B2A30'],
-  ['#1C2A5A', '#141F44'],
-  ['#43211C', '#321813'],
-  ['#3E3114', '#2D240E'],
-  ['#143A26', '#0E2B1C'],
-  ['#3F1D29', '#2E151E'],
-];
+/* ─────────────────────────── Postage stamp ─────────────────────────── */
 
 function hash(s: string) {
   let h = 0;
@@ -453,116 +468,107 @@ function hash(s: string) {
   return h;
 }
 
-const ILLUS = { xs: [32, 18, 10], sm: [40, 21, 12], md: [60, 31, 18], lg: [92, 48, 26], xl: [136, 72, 34] } as const;
+const STAMP_TONES: ToneName[] = ['primary', 'accent', 'must', 'cobalt', 'success', 'pink'];
+const STAMPS = { sm: [44, 22, 6], md: [64, 32, 7], lg: [100, 52, 9], xl: [140, 76, 11] } as const;
 
-/** An emoji on a soft, deterministic İznik-glaze gradient. */
-export function Illustration({ emoji, size = 'md', glaze }: { emoji: string; size?: keyof typeof ILLUS; glaze?: number }) {
-  const { colors } = useSettings();
-  const [box, font, radius] = ILLUS[size];
-  const g = (colors.dark ? GLAZES_DARK : GLAZES_LIGHT)[(glaze ?? hash(emoji)) % 6];
+/** A square with a bite taken out of the edge at every perforation. */
+function stampPath(b: number, n: number) {
+  const p = b / n;
+  const r = p * 0.3;
+  const at = Array.from({ length: n }, (_, i) => (i + 0.5) * p);
+  const bite = (x: number, y: number) => `A${r} ${r} 0 0 0 ${x} ${y}`;
   return (
-    <LinearGradient
-      colors={g}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 1 }}
-      style={{
-        width: box,
-        height: box,
-        borderRadius: radius,
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderWidth: 1,
-        borderColor: colors.dark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.05)',
-      }}
-    >
-      <Text style={{ fontSize: font, lineHeight: font * 1.25, textAlign: 'center' }}>{emoji}</Text>
-    </LinearGradient>
+    'M0 0' +
+    at.map((c) => `L${c - r} 0${bite(c + r, 0)}`).join('') +
+    `L${b} 0` +
+    at.map((c) => `L${b} ${c - r}${bite(b, c + r)}`).join('') +
+    `L${b} ${b}` +
+    at.map((c) => `L${b - c + r} ${b}${bite(b - c - r, b)}`).join('') +
+    `L0 ${b}` +
+    at.map((c) => `L0 ${b - c + r}${bite(0, b - c - r)}`).join('') +
+    'Z'
+  );
+}
+
+/** An emoji printed on a perforated postage stamp. `blank` = not collected yet. */
+export function Stamp({ emoji, size = 'md', tone, blank }: { emoji: string; size?: keyof typeof STAMPS; tone?: ToneName; blank?: boolean }) {
+  const { colors } = useSettings();
+  const [box, font, teeth] = STAMPS[size];
+  const t = toneOf(colors, tone ?? STAMP_TONES[hash(emoji) % STAMP_TONES.length]);
+  const small = size === 'sm';
+  const m = box * 0.1;
+  return (
+    <View style={{ width: box, height: box, alignItems: 'center', justifyContent: 'center' }}>
+      <Svg width={box} height={box} style={StyleSheet.absoluteFill}>
+        <Path d={stampPath(box, teeth)} fill={blank ? colors.surfaceAlt : small ? t.main : '#FFFFFF'} />
+        {!small && !blank && <Rect x={m} y={m} width={box - m * 2} height={box - m * 2} fill={t.main} />}
+      </Svg>
+      <Text style={{ fontSize: font, lineHeight: font * 1.25, textAlign: 'center', opacity: blank ? 0.35 : 1 }}>{emoji}</Text>
+    </View>
   );
 }
 
 /* ─────────────────────────── Icon badge ─────────────────────────── */
 
-/** An icon on a soft round disc (Sarman's stat icons). */
-export function IconBadge({ name, tone = 'primary', size = 42, emoji, square }: { name?: IconName; tone?: ToneName; size?: number; emoji?: string; square?: boolean }) {
+/** An icon on a solid colour tile. */
+export function IconBadge({ name, tone = 'primary', size = 42 }: { name: IconName; tone?: ToneName; size?: number }) {
   const { colors } = useSettings();
   const t = toneOf(colors, tone);
   return (
-    <View
-      style={{
-        width: size,
-        height: size,
-        borderRadius: square ? size * 0.3 : size / 2,
-        backgroundColor: t.soft,
-        alignItems: 'center',
-        justifyContent: 'center',
-      }}
-    >
-      {emoji ? (
-        <Text style={{ fontSize: size * 0.5, lineHeight: size * 0.64 }}>{emoji}</Text>
-      ) : (
-        name && <Icon name={name} size={size * 0.48} color={t.onSoft} />
-      )}
+    <View style={{ width: size, height: size, borderRadius: size * 0.28, backgroundColor: t.main, alignItems: 'center', justifyContent: 'center' }}>
+      <Icon name={name} size={size * 0.5} color={t.on} />
     </View>
   );
 }
 
-/* ─────────────────────────── Stat card ─────────────────────────── */
+/* ─────────────────────────── Departure board ─────────────────────────── */
 
-/** A dashboard stat: icon disc (or a ring), the big number, then its label. Two per row. */
-export function StatCard({ label, value, icon, tone, ring }: { label: string; value: string | number; icon: IconName; tone: ToneName; ring?: number }) {
-  const { colors } = useSettings();
-  const t = toneOf(colors, tone);
+/** Numbers on an airport departure board: one dark panel, saffron digits. */
+export function Board({ items }: { items: { label: string; value: string | number }[] }) {
+  const { colors, flip } = useSettings();
+  const [w, setW] = useState(0);
+  const cols = w >= 900 ? items.length : w >= 560 ? Math.min(3, items.length) : 2;
+  const per = cols === 3 && items.length === 4 ? 4 : cols;
   return (
-    <Card style={{ flexGrow: 1, padding: 14, gap: 10 }}>
-      {ring !== undefined ? (
-        <ProgressRing pct={ring} size={44} stroke={5} color={t.main}>
-          <Icon name={icon} size={18} color={t.onSoft} />
-        </ProgressRing>
-      ) : (
-        <IconBadge name={icon} tone={tone} size={44} />
-      )}
-      <View>
-        <Txt variant="title" style={{ fontSize: 24, lineHeight: 30 }}>{value}</Txt>
-        <Txt variant="small" dim numberOfLines={2}>{label}</Txt>
-      </View>
-    </Card>
+    <View
+      onLayout={(e) => setW(e.nativeEvent.layout.width)}
+      style={{ backgroundColor: colors.board, borderRadius: RADIUS.lg, padding: 8, flexDirection: flip ? 'row-reverse' : 'row', flexWrap: 'wrap' }}
+    >
+      {items.map((it) => (
+        <View key={it.label} style={{ width: `${100 / per}%`, padding: 5 }}>
+          <View style={{ backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: RADIUS.sm, paddingHorizontal: 14, paddingVertical: 12, flexGrow: 1 }}>
+            {/* The hinge of a split-flap display. */}
+            <View style={{ position: 'absolute', left: 0, right: 0, top: 33, height: 2, backgroundColor: colors.board }} />
+            <Txt variant="title" color={BRAND.saffron} style={{ fontSize: 34, lineHeight: 42 }}>
+              {it.value}
+            </Txt>
+            <Txt variant="small" color="#C4CCEA" numberOfLines={2}>
+              {it.label}
+            </Txt>
+          </View>
+        </View>
+      ))}
+    </View>
   );
 }
 
 /* ─────────────────────────── Chip ─────────────────────────── */
 
-/** Filter chip (`.chip`): pill with a 2px rim; active = brand-soft with a brand rim. */
-export function Chip({
-  label,
-  active,
-  onPress,
-  icon,
-  emoji,
-  tone = 'primary',
-}: {
-  label: string;
-  active?: boolean;
-  onPress?: () => void;
-  icon?: IconName;
-  emoji?: string;
-  tone?: ToneName;
-}) {
+/** Filter chip: a small paper label; the active one is printed in solid ink. */
+export function Chip({ label, active, onPress, icon, emoji }: { label: string; active?: boolean; onPress?: () => void; icon?: IconName; emoji?: string }) {
   const { colors } = useSettings();
-  const t = toneOf(colors, tone);
-  const fg = active ? t.onSoft : colors.textDim;
+  const fg = active ? colors.bg : colors.text;
   return (
     <Bouncy
       onPress={onPress}
       accessibilityLabel={label}
-      style={[
-        styles.chip,
-        { borderColor: active ? alpha(t.main, 0.7) : colors.border, backgroundColor: active ? t.soft : colors.surface },
-      ]}
+      accessibilityState={{ selected: !!active }}
+      style={[styles.chip, { backgroundColor: active ? colors.text : colors.surface }]}
     >
-      <Row gap={5}>
+      <Row gap={6}>
         {emoji && <Text style={{ fontSize: 14, lineHeight: 18 }}>{emoji}</Text>}
         {icon && <Icon name={icon} size={14} color={fg} />}
-        <Txt variant="small" color={fg} style={{ fontWeight: '700' }}>
+        <Txt variant="small" color={fg} style={{ fontWeight: '500' }}>
           {label}
         </Txt>
       </Row>
@@ -574,27 +580,23 @@ export function Chip({
 
 export type PillTone = ToneName | 'muted';
 
-/** Small status pill (`Pill` in Sarman). */
-export function Pill({ label, tone = 'muted', icon, emoji, style }: { label: string; tone?: PillTone; icon?: IconName; emoji?: string; style?: StyleProp<ViewStyle> }) {
+/** Small status tag. */
+export function Pill({ label, tone = 'muted', icon, style }: { label: string; tone?: PillTone; icon?: IconName; style?: StyleProp<ViewStyle> }) {
   const { colors } = useSettings();
   const t = tone === 'muted' ? { soft: colors.surfaceAlt, onSoft: colors.textDim } : toneOf(colors, tone);
-  return <Tag label={label} color={t.onSoft} bg={t.soft} icon={icon} emoji={emoji} style={style} />;
+  return <Tag label={label} color={t.onSoft} bg={t.soft} icon={icon} style={style} />;
 }
 
-export function Tag({ label, color, bg, icon, emoji, style }: { label: string; color: string; bg: string; icon?: IconName; emoji?: string; style?: StyleProp<ViewStyle> }) {
+export function Tag({ label, color, bg, icon, style }: { label: string; color: string; bg: string; icon?: IconName; style?: StyleProp<ViewStyle> }) {
   return (
     <Row gap={4} style={[styles.tag, { backgroundColor: bg }, style]}>
-      {emoji && <Text style={{ fontSize: 11, lineHeight: 14 }}>{emoji}</Text>}
       {icon && <Ionicons name={icon} size={11} color={color} />}
-      <Txt variant="tiny" color={color} style={{ fontWeight: '700' }}>
+      <Txt variant="tiny" color={color}>
         {label}
       </Txt>
     </Row>
   );
 }
-
-/** Kept for older call sites. */
-export const ToneTag = ({ label, tone, icon }: { label: string; tone: ToneName; icon?: IconName }) => <Pill label={label} tone={tone} icon={icon} />;
 
 /* ─────────────────────────── Progress ring ─────────────────────────── */
 
@@ -641,82 +643,72 @@ export function ProgressRing({
   );
 }
 
-/* ─────────────────────────── Progress bar ─────────────────────────── */
+/* ─────────────────────────── Route bar ─────────────────────────── */
 
-export type BarTone = 'brand' | 'gold' | 'good' | 'accent' | 'white';
+export type BarTone = 'brand' | 'accent' | 'good' | 'saffron';
 
-/** Thick rounded bar with a gradient fill and a glossy highlight (`.bar-shine`). */
+/** Progress as a route on a map: dots still to travel, a solid line behind you, and you as the marker. */
 export function ProgressBar({ pct, tone = 'brand', height = 14, track }: { pct: number; tone?: BarTone; height?: number; track?: string }) {
   const { colors, flip } = useSettings();
-  const w = Math.round(Math.min(1, Math.max(0, pct)) * 100);
-  const fill: [string, string] =
-    tone === 'gold'
-      ? [colors.must, colors.accent]
-      : tone === 'good'
-        ? [colors.success, colors.success]
-        : tone === 'accent'
-          ? [colors.accent, colors.accent]
-          : tone === 'white'
-            ? ['#FFFFFF', '#FFFFFF']
-            : [colors.primary, colors.cobalt];
+  const p = Math.min(1, Math.max(0, pct));
+  const c = tone === 'accent' ? colors.accent : tone === 'good' ? colors.success : tone === 'saffron' ? BRAND.saffron : colors.primary;
+  const line = Math.max(3, Math.round(height * 0.36));
+  const side = flip ? 'right' : 'left';
   return (
     <View
       accessibilityRole="progressbar"
-      accessibilityValue={{ min: 0, max: 100, now: w }}
-      style={{ height, borderRadius: height, backgroundColor: track ?? colors.surfaceAlt, overflow: 'hidden' }}
+      accessibilityValue={{ min: 0, max: 100, now: Math.round(p * 100) }}
+      style={{ height, justifyContent: 'center', marginHorizontal: height / 2 }}
     >
-      {w > 0 && (
-        <LinearGradient
-          colors={flip ? [fill[1], fill[0]] : fill}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 0 }}
-          style={{
-            width: `${Math.max(w, 5)}%`,
-            height,
-            borderRadius: height,
-            alignSelf: flip ? 'flex-end' : 'flex-start',
-            paddingHorizontal: Math.min(8, height / 2),
-            paddingTop: height > 8 ? 3 : 1,
-          }}
-        >
-          {height >= 8 && (
-            <View style={{ height: Math.max(2, height * 0.28), borderRadius: 999, backgroundColor: 'rgba(255,255,255,0.35)' }} />
-          )}
-        </LinearGradient>
-      )}
+      <Svg width="100%" height={line} style={{ position: 'absolute' }}>
+        <Line
+          x1={line / 2}
+          x2="100%"
+          y1={line / 2}
+          y2={line / 2}
+          stroke={track ?? colors.border}
+          strokeWidth={line}
+          strokeLinecap="round"
+          strokeDasharray={`0.1 ${line * 2.4}`}
+        />
+      </Svg>
+      {p > 0 && <View style={{ position: 'absolute', [side]: 0, width: `${p * 100}%`, height: line, borderRadius: line, backgroundColor: c }} />}
+      <View
+        style={{
+          position: 'absolute',
+          [side]: `${p * 100}%`,
+          [flip ? 'marginRight' : 'marginLeft']: -height / 2,
+          width: height,
+          height,
+          borderRadius: height / 2,
+          backgroundColor: p >= 1 ? c : '#FFFFFF',
+          borderWidth: Math.max(2.5, height * 0.26),
+          borderColor: c,
+        }}
+      />
     </View>
   );
 }
 
 /* ─────────────────────────── Inputs ─────────────────────────── */
 
-/** The `.input` look: 2px rim, tinted until focused, then a brand rim and a soft focus ring. */
 function InputShell({ focus, error, children }: { focus: boolean; error?: boolean; children: ReactNode }) {
   const { colors, flip } = useSettings();
   return (
     <View
       style={{
-        borderRadius: RADIUS.md + 4,
-        borderWidth: 4,
-        borderColor: focus ? alpha(colors.primary, 0.15) : 'transparent',
-        margin: -4,
+        flexDirection: flip ? 'row-reverse' : 'row',
+        alignItems: 'center',
+        gap: 10,
+        minHeight: 50,
+        borderWidth: 1.5,
+        borderRadius: RADIUS.md,
+        paddingHorizontal: 14,
+        borderColor: error ? colors.danger : focus ? colors.primary : colors.border,
+        backgroundColor: colors.surface,
       }}
     >
-      <View
-        style={{
-          flexDirection: flip ? 'row-reverse' : 'row',
-          alignItems: 'center',
-          gap: 10,
-          minHeight: 50,
-          borderWidth: RIM,
-          borderRadius: RADIUS.md,
-          paddingHorizontal: 14,
-          borderColor: error ? colors.danger : focus ? colors.primary : colors.border,
-          backgroundColor: focus ? colors.surface : alpha(colors.surfaceAlt, 0.6),
-        }}
-      >
-        {children}
-      </View>
+      {children}
     </View>
   );
 }
@@ -738,13 +730,11 @@ export function Field({
   secure?: boolean;
 } & Omit<ComponentProps<typeof TextInput>, 'value' | 'onChangeText'>) {
   const { colors, flip } = useSettings();
-  const font = useFont('600');
+  const font = useFont('500');
   const [focus, setFocus] = useState(false);
   return (
     <View style={{ gap: 6 }}>
-      <Txt variant="small" style={{ fontWeight: '700' }}>
-        {label}
-      </Txt>
+      <Txt variant="label">{label}</Txt>
       <InputShell focus={focus} error={!!error}>
         {icon && <Icon name={icon} size={18} color={focus ? colors.primary : colors.textDim} />}
         <TextInput
@@ -761,15 +751,17 @@ export function Field({
             setFocus(false);
             rest.onBlur?.(e);
           }}
-          style={{
-            flex: 1,
-            color: colors.text,
-            fontSize: 16,
-            paddingVertical: 12,
-            textAlign: flip ? 'right' : 'left',
-            outlineStyle: 'none',
-            ...font,
-          } as unknown as TextStyle}
+          style={
+            {
+              flex: 1,
+              color: colors.text,
+              fontSize: 16,
+              paddingVertical: 12,
+              textAlign: flip ? 'right' : 'left',
+              outlineStyle: 'none',
+              ...font,
+            } as unknown as TextStyle
+          }
         />
       </InputShell>
       {!!error && (
@@ -784,7 +776,7 @@ export function Field({
 /** Search box: the same input shell with a clear button. */
 export function SearchBox({ value, onChangeText, placeholder }: { value: string; onChangeText: (s: string) => void; placeholder: string }) {
   const { colors, flip } = useSettings();
-  const font = useFont('600');
+  const font = useFont('500');
   const [focus, setFocus] = useState(false);
   return (
     <InputShell focus={focus}>
@@ -796,7 +788,17 @@ export function SearchBox({ value, onChangeText, placeholder }: { value: string;
         placeholderTextColor={alpha(colors.textDim, 0.8)}
         onFocus={() => setFocus(true)}
         onBlur={() => setFocus(false)}
-        style={{ flex: 1, paddingVertical: 12, color: colors.text, fontSize: 15, textAlign: flip ? 'right' : 'left', outlineStyle: 'none', ...font } as unknown as TextStyle}
+        style={
+          {
+            flex: 1,
+            paddingVertical: 12,
+            color: colors.text,
+            fontSize: 15,
+            textAlign: flip ? 'right' : 'left',
+            outlineStyle: 'none',
+            ...font,
+          } as unknown as TextStyle
+        }
       />
       {!!value && (
         <Bouncy onPress={() => onChangeText('')} accessibilityLabel="clear">
@@ -807,8 +809,9 @@ export function SearchBox({ value, onChangeText, placeholder }: { value: string;
   );
 }
 
-/* ─────────────────────────── Segmented ─────────────────────────── */
+/* ─────────────────────────── Tabs in a page ─────────────────────────── */
 
+/** Page tabs on a line; a thick orange mark sits under the open one. */
 export function Segmented<T extends string>({
   options,
   value,
@@ -819,9 +822,8 @@ export function Segmented<T extends string>({
   onChange: (v: T) => void;
 }) {
   const { colors } = useSettings();
-  const many = options.length > 2;
   return (
-    <Row gap={4} style={[styles.segment, { backgroundColor: colors.surfaceAlt, borderColor: colors.border }]}>
+    <Row gap={6} style={{ borderBottomWidth: 1.5, borderBottomColor: colors.border }}>
       {options.map((o) => {
         const active = o.value === value;
         return (
@@ -829,21 +831,26 @@ export function Segmented<T extends string>({
             key={o.value}
             onPress={() => onChange(o.value)}
             accessibilityLabel={o.label}
-            style={[
-              styles.segItem,
-              active && {
-                backgroundColor: colors.surface,
-                borderColor: colors.border,
-                borderBottomColor: colors.borderStrong,
-              },
-            ]}
+            accessibilityState={{ selected: active }}
+            style={{ flexGrow: 1, flexShrink: 1, maxWidth: 240, minHeight: 46, justifyContent: 'center', paddingHorizontal: 4 }}
           >
-            <Row gap={many ? 4 : 6} style={{ justifyContent: 'center' }}>
-              {o.icon && <Icon name={o.icon} size={many ? 15 : 16} color={active ? colors.primary : colors.textDim} />}
-              <Txt variant="small" color={active ? colors.text : colors.textDim} style={{ fontWeight: '700', flexShrink: 1 }} numberOfLines={1}>
+            <Row gap={6} style={{ justifyContent: 'center' }}>
+              {o.icon && <Icon name={o.icon} size={17} color={active ? colors.text : colors.textDim} />}
+              <Txt variant="label" color={active ? colors.text : colors.textDim} style={{ fontSize: 14.5, lineHeight: 19, flexShrink: 1 }} numberOfLines={1}>
                 {o.label}
               </Txt>
             </Row>
+            <View
+              style={{
+                position: 'absolute',
+                left: 8,
+                right: 8,
+                bottom: -1.5,
+                height: 4,
+                borderRadius: 2,
+                backgroundColor: active ? colors.accent : 'transparent',
+              }}
+            />
           </Bouncy>
         );
       })}
@@ -853,33 +860,21 @@ export function Segmented<T extends string>({
 
 /* ─────────────────────────── Toggle ─────────────────────────── */
 
-/** Chunky on/off switch that matches the kit (same on every platform). */
 export function Toggle({ value, onChange, accessibilityLabel }: { value: boolean; onChange: (v: boolean) => void; accessibilityLabel?: string }) {
   const { colors, flip } = useSettings();
   const [x] = useState(() => new Animated.Value(value ? 1 : 0));
-  const W = 54;
-  const K = 26;
-  const set = (v: boolean) => {
-    Animated.spring(x, { toValue: v ? 1 : 0, useNativeDriver: true, speed: 30, bounciness: 8 }).start();
-    onChange(v);
-  };
-  const travel = W - K - 8;
+  const K = 24;
+  const travel = 24;
   return (
     <Pressable
       accessibilityRole="switch"
       accessibilityState={{ checked: value }}
       accessibilityLabel={accessibilityLabel}
-      onPress={() => set(!value)}
-      style={{
-        width: W,
-        height: K + 8,
-        borderRadius: 999,
-        padding: 2,
-        borderWidth: RIM,
-        borderColor: value ? colors.primaryInk : colors.border,
-        backgroundColor: value ? colors.primary : colors.surfaceAlt,
-        justifyContent: 'center',
+      onPress={() => {
+        Animated.timing(x, { toValue: value ? 0 : 1, duration: 160, useNativeDriver: true }).start();
+        onChange(!value);
       }}
+      style={{ width: K + travel + 8, height: K + 8, borderRadius: 999, padding: 4, backgroundColor: value ? colors.primary : colors.border }}
     >
       <Animated.View
         style={{
@@ -887,8 +882,6 @@ export function Toggle({ value, onChange, accessibilityLabel }: { value: boolean
           height: K,
           borderRadius: K / 2,
           backgroundColor: '#FFFFFF',
-          borderBottomWidth: 3,
-          borderBottomColor: value ? colors.primaryInk : colors.borderStrong,
           transform: [{ translateX: x.interpolate({ inputRange: [0, 1], outputRange: flip ? [travel, 0] : [0, travel] }) }],
         }}
       />
@@ -896,120 +889,8 @@ export function Toggle({ value, onChange, accessibilityLabel }: { value: boolean
   );
 }
 
-/* ─────────────────────────── İznik tile pattern ─────────────────────────── */
-
-const STAR = 'M60 40 L65.5 46.6 L74.1 45.9 L73.4 54.5 L80 60 L73.4 65.5 L74.1 74.1 L65.5 73.4 L60 80 L54.5 73.4 L45.9 74.1 L46.6 65.5 L40 60 L46.6 54.5 L45.9 45.9 L54.5 46.6Z';
-const TULIP = 'M0 -7 C2 -4 2 -1 0 1 C-2 -1 -2 -4 0 -7Z M0 1 C3 -1 5 -4 4 -7 C3 -3 1 -1 0 1Z M0 1 C-3 -1 -5 -4 -4 -7 C-3 -3 -1 -1 0 1Z M-0.6 1 h1.2 v6 h-1.2Z';
-const LEAF = 'M0 0 C3 -5 9 -6 13 -4 C10 1 4 3 0 0Z';
-const CORNERS: [number, number][] = [
-  [0, 0],
-  [120, 0],
-  [0, 120],
-  [120, 120],
-];
-const BUDS: [number, number, number][] = [
-  [60, 0, 180],
-  [60, 120, 0],
-  [0, 60, 90],
-  [120, 60, 270],
-];
-const LEAVES: [number, number, number][] = [
-  [30, 30, 45],
-  [90, 30, 135],
-  [30, 90, -45],
-  [90, 90, -135],
-];
-
-/** One 120×120 İznik tile: turquoise star, cobalt ring, coral petals and tulip buds, gold centre, green leaves. */
-function TileArt({ dark, onColor }: { dark: boolean; onColor?: boolean }) {
-  // On a coloured header everything is drawn in white.
-  const k = onColor ? 1 : dark ? 0.5 : 1;
-  const c = onColor
-    ? { teal: '#FFFFFF', cobalt: '#FFFFFF', coral: '#FFFFFF', gold: '#FFE2A0', green: '#FFFFFF' }
-    : dark
-      ? { teal: '#48C8CC', cobalt: '#809EEE', coral: '#F47E66', gold: '#ECBE60', green: '#5CCE92' }
-      : { teal: '#00808F', cobalt: '#234694', coral: '#C8402F', gold: '#C2861A', green: '#1F8A57' };
-  return (
-    <G>
-      <Path d={STAR} fill={c.teal} fillOpacity={0.14 * k} stroke={c.teal} strokeOpacity={0.4 * k} strokeWidth={1.2} />
-      <Circle cx={60} cy={60} r={9} fill={c.cobalt} fillOpacity={0.16 * k} stroke={c.cobalt} strokeOpacity={0.34 * k} />
-      {[0, 45, 90, 135, 180, 225, 270, 315].map((a) => (
-        <Ellipse key={a} cx={60} cy={53.5} rx={1.8} ry={3.5} fill={c.coral} fillOpacity={0.32 * k} transform={`rotate(${a} 60 60)`} />
-      ))}
-      <Circle cx={60} cy={60} r={2.6} fill={c.gold} fillOpacity={0.6 * k} />
-      {CORNERS.map(([x, y]) => (
-        <G key={`${x}-${y}`}>
-          <Circle cx={x} cy={y} r={12} fill={c.coral} fillOpacity={0.12 * k} stroke={c.coral} strokeOpacity={0.32 * k} />
-          <Circle cx={x} cy={y} r={3.6} fill={c.gold} fillOpacity={0.5 * k} />
-        </G>
-      ))}
-      {BUDS.map(([x, y, r]) => (
-        <Path key={`b${x}-${y}`} d={TULIP} fill={c.coral} fillOpacity={0.36 * k} transform={`translate(${x} ${y}) rotate(${r})`} />
-      ))}
-      {LEAVES.map(([x, y, r]) => (
-        <Path key={`l${x}-${y}`} d={LEAF} fill={c.green} fillOpacity={0.3 * k} transform={`translate(${x} ${y}) rotate(${r})`} />
-      ))}
-    </G>
-  );
-}
-
-/** Repeating İznik tiles. Fills its parent; put it behind content. */
-export function TilePattern({ opacity = 0.7, onColor, scale = 1 }: { opacity?: number; onColor?: boolean; scale?: number }) {
-  const { colors } = useSettings();
-  const id = 'tile' + useId().replace(/[^a-zA-Z0-9]/g, '');
-  const s = 120 * scale;
-  return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity }]}>
-      <Svg width="100%" height="100%">
-        <Defs>
-          <Pattern id={id} width={s} height={s} patternUnits="userSpaceOnUse" viewBox="0 0 120 120">
-            <TileArt dark={colors.dark} onColor={onColor} />
-          </Pattern>
-        </Defs>
-        <Rect x={0} y={0} width="100%" height="100%" fill={`url(#${id})`} />
-      </Svg>
-    </View>
-  );
-}
-
-/** Çini border: the painted tile band that runs along mosque walls. */
-export function TileBand({ height = 12 }: { height?: number }) {
-  const id = 'band' + useId().replace(/[^a-zA-Z0-9]/g, '');
-  const w = height * 4;
-  return (
-    <View pointerEvents="none" style={{ height, width: '100%' }}>
-      <Svg width="100%" height={height}>
-        <Defs>
-          <Pattern id={id} width={w} height={height} patternUnits="userSpaceOnUse" viewBox="0 0 48 12">
-            <Rect width={48} height={12} fill="#1D3F8A" />
-            <Rect width={48} height={1.2} fill="#D9A53A" />
-            <Rect y={10.8} width={48} height={1.2} fill="#D9A53A" />
-            <Path d="M12 1.6l4.4 4.4-4.4 4.4L7.6 6zM36 1.6l4.4 4.4-4.4 4.4L31.6 6z" fill="#19A2AD" />
-            <Path d="M12 3.6l2.4 2.4L12 8.4 9.6 6zM36 3.6l2.4 2.4L36 8.4 33.6 6z" fill="#F4EAD2" />
-            <Circle cx={12} cy={6} r={1} fill="#E0573F" />
-            <Circle cx={36} cy={6} r={1} fill="#E0573F" />
-            <Path d="M24 2.8c1.6 1 2 2.4 0 4.6-2-2.2-1.6-3.6 0-4.6zM0 2.8c1.6 1 2 2.4 0 4.6M48 2.8c-1.6 1-2 2.4 0 4.6" fill="#E0573F" />
-            <Path d="M22.6 7.6h2.8L24 9.4z" fill="#3AA86B" />
-          </Pattern>
-        </Defs>
-        <Rect x={0} y={0} width="100%" height={height} fill={`url(#${id})`} />
-      </Svg>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
-  card: { borderRadius: RADIUS.lg, borderWidth: RIM, padding: 18 },
-  chip: { borderWidth: RIM, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
-  tag: { borderRadius: 999, paddingHorizontal: 9, paddingVertical: 3, alignSelf: 'flex-start' },
-  segment: { borderRadius: RADIUS.md, padding: 4, borderWidth: RIM },
-  segItem: {
-    flex: 1,
-    borderRadius: RADIUS.sm,
-    paddingVertical: 8,
-    paddingHorizontal: 2,
-    borderWidth: RIM,
-    borderBottomWidth: RIM + 2,
-    borderColor: 'transparent',
-  },
+  card: { borderRadius: RADIUS.lg, padding: 20 },
+  chip: { borderRadius: RADIUS.sm, paddingHorizontal: 13, minHeight: 38, justifyContent: 'center' },
+  tag: { borderRadius: 6, paddingHorizontal: 8, paddingVertical: 4, alignSelf: 'flex-start' },
 });

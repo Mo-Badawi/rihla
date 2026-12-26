@@ -84,31 +84,31 @@ html, body { margin: 0; padding: 0; height: 100%; background: transparent; }
 .rm-wrap { position: relative; width: 100%; overflow: hidden; }
 .rm-wrap .leaflet-container { width: 100%; height: 100%; font: 14px/1.4 "Rubik_500Medium", "Rubik", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif; }
 .rm-pin { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  color: #fff; font-weight: 900; font-size: 12px; border: 2.5px solid #fff; box-shadow: 0 3px 0 rgba(0,0,0,.28); box-sizing: border-box; }
-.rm-normal { background: #005A62; }
-.rm-must { background: #C48000; }
-.rm-gem { background: #7C3AED; }
-.rm-done { background: #147643; width: 22px; height: 22px; font-size: 12px; opacity: .9; }
-.rm-next { transform: scale(1.25); box-shadow: 0 0 0 5px rgba(192,43,56,.4), 0 3px 0 rgba(0,0,0,.28); }
-.rm-you { width: 18px; height: 18px; border-radius: 50%; background: #2563EB; border: 3px solid #fff;
-  box-shadow: 0 0 0 6px rgba(37,99,235,.25); box-sizing: border-box; }
+  color: #fff; font-weight: 700; font-size: 12px; border: 2.5px solid #fff; box-shadow: 0 1px 4px rgba(11,20,55,.45); box-sizing: border-box; }
+.rm-normal { background: #2036E8; }
+.rm-must { background: #FFBF1F; color: #0B1437; }
+.rm-gem { background: #B5179E; }
+.rm-done { background: #0B8653; width: 22px; height: 22px; font-size: 12px; opacity: .9; }
+.rm-next { transform: scale(1.25); box-shadow: 0 0 0 5px rgba(255,90,31,.55); }
+.rm-you { width: 18px; height: 18px; border-radius: 50%; background: #FF5A1F; border: 3px solid #fff;
+  box-shadow: 0 0 0 6px rgba(255,90,31,.3); box-sizing: border-box; }
 .rm-flag { font-size: 22px; line-height: 22px; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
-.rm-pop { min-width: 160px; }
-.rm-wrap .leaflet-popup-content-wrapper { border-radius: 20px; border: 2px solid #E6DECF; box-shadow: 0 4px 0 #D6CBB6; }
-.rm-pop b { display: block; font-size: 15px; margin-bottom: 2px; font-family: "Rubik_800ExtraBold", inherit; font-weight: 900; }
-.rm-pop small { color: #6B7280; }
-.rm-pop button { margin-top: 10px; width: 100%; border: 0; border-radius: 14px; padding: 9px 10px; font-family: inherit;
-  background: #C02B38; color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; box-shadow: 0 4px 0 #961A26; }
-.rm-pop[dir="rtl"], .rm-pop[dir="rtl"] b, .rm-pop[dir="rtl"] button { font-family: "Cairo_600SemiBold", "Cairo", "Noto Sans Arabic", sans-serif; }
+.rm-pop { min-width: 170px; }
+.rm-wrap .leaflet-popup-content-wrapper { border-radius: 14px; box-shadow: 0 6px 20px rgba(11,20,55,.25); color: #0B1437; }
+.rm-pop b { display: block; font-size: 16px; margin-bottom: 2px; font-family: "BricolageGrotesque_700Bold", "Rubik_700Bold", sans-serif; font-weight: 400; }
+.rm-pop small { color: #4F5C7A; }
+.rm-pop button { margin-top: 10px; width: 100%; border: 0; border-radius: 999px; padding: 10px 14px; font-family: "Rubik_600SemiBold", inherit;
+  background: #2036E8; color: #fff; font-size: 14px; cursor: pointer; }
+.rm-pop[dir="rtl"], .rm-pop[dir="rtl"] button { font-family: "Cairo_600SemiBold", "Cairo", "Noto Sans Arabic", sans-serif; }
 .rm-pop[dir="rtl"] b { font-family: "Cairo_800ExtraBold", "Cairo", sans-serif; }
-.rm-pop button:active { transform: translateY(4px); box-shadow: none; }
+.rm-pop button:active { opacity: .8; }
 .rm-filter .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6); }
-.rm-dark .leaflet-popup-content-wrapper, .rm-dark .leaflet-popup-tip { background: #0D1117; color: #E6EDF3; }
-.rm-dark .leaflet-popup-content-wrapper { border-color: #30363D; box-shadow: 0 4px 0 #000; }
-.rm-dark .rm-pop small { color: #93A1B2; }
-.rm-dark .leaflet-control-zoom a { background: #0D1117; color: #E6EDF3; border-color: #30363D; }
-.rm-dark .leaflet-control-attribution { background: rgba(13,17,23,.8); color: #9198A1; }
-.rm-dark .leaflet-control-attribution a { color: #40CED2; }
+.rm-dark .leaflet-popup-content-wrapper, .rm-dark .leaflet-popup-tip { background: #141D47; color: #EEF2FF; }
+.rm-dark .rm-pop small { color: #A6B1D8; }
+.rm-dark .rm-pop button { background: #93A3FF; color: #0B1437; }
+.rm-dark .leaflet-control-zoom a { background: #141D47; color: #EEF2FF; border-color: #364380; }
+.rm-dark .leaflet-control-attribution { background: rgba(10,17,48,.8); color: #A6B1D8; }
+.rm-dark .leaflet-control-attribution a { color: #93A3FF; }
 `;
 
 export default function RouteMap(props: Props) {
@@ -198,8 +198,8 @@ export default function RouteMap(props: Props) {
 
     if (route.length > 1) {
       const latlngs = route.map(([a, b]) => [a, b] as L.LatLngTuple);
-      L.polyline(latlngs, { color: dark ? '#0B1118' : '#ffffff', weight: 7, opacity: 0.7 }).addTo(g);
-      L.polyline(latlngs, { color: '#C02B38', weight: 4, opacity: 0.95, dashArray: '8 8', lineCap: 'round' }).addTo(g);
+      L.polyline(latlngs, { color: dark ? '#0A1130' : '#ffffff', weight: 7, opacity: 0.7 }).addTo(g);
+      L.polyline(latlngs, { color: '#FF5A1F', weight: 4, opacity: 0.95, dashArray: '8 8', lineCap: 'round' }).addTo(g);
     }
 
     // Visited first so the route stops are drawn on top.

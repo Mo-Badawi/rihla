@@ -1,262 +1,196 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { createContext, useContext, useState, type ReactNode } from 'react';
-import { ScrollView, StyleSheet, useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react-native';
+import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Defs, Ellipse, Path, RadialGradient, Stop } from 'react-native-svg';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useSettings, type ThemeMode } from '@/store/settings';
-import { ContentWidthProvider, MAX_CONTENT, useLayout } from './layout';
-import { alpha, IconButton, RADIUS, Row, TileBand, TilePattern, Txt } from './ui';
+import { ContentWidthProvider, usePagePadding, useLayout, useWide } from './layout';
+import { Bouncy, BRAND, IconButton, RADIUS, Row, Txt } from './ui';
 
-/** True inside the tabs when the PC sidebar is on screen (it carries the logo). */
-export const SidebarShown = createContext(false);
-
-/* ─────────────────────────── Backdrop ─────────────────────────── */
-
-/**
- * The walls behind every page: soft light (sun through mosque windows by day,
- * gold lamps at night) and İznik tiles. Content never sits directly on the
- * tiles: it goes on a <Paper> panel.
- */
-export function Backdrop() {
-  const { colors } = useSettings();
-  const { width: w, height: h } = useWindowDimensions();
-  const s = colors.glowStrength;
-  const glows: [number, number, number, number, string, number][] = [
-    [0.08 * w, -0.12 * h, 1100, 620, colors.glow[0], s],
-    [1.02 * w, 0.02 * h, 900, 520, colors.glow[1], s * 1.1],
-    [0.5 * w, 1.12 * h, 1100, 760, colors.glow[2], s * 0.9],
-  ];
-  return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.bg }]}>
-      <Svg width={w} height={h} style={StyleSheet.absoluteFill}>
-        <Defs>
-          {glows.map(([, , , , c, a], i) => (
-            <RadialGradient key={i} id={`glow${i}`} cx="50%" cy="50%" rx="50%" ry="50%">
-              <Stop offset="0" stopColor={c} stopOpacity={a} />
-              <Stop offset="0.62" stopColor={c} stopOpacity={0} />
-            </RadialGradient>
-          ))}
-        </Defs>
-        {glows.map(([cx, cy, rx, ry], i) => (
-          <Ellipse key={i} cx={cx} cy={cy} rx={rx} ry={ry} fill={`url(#glow${i})`} />
-        ))}
-      </Svg>
-      <TilePattern opacity={0.7} />
-    </View>
-  );
-}
+/** True for the three tab pages (they already have the dock or the top navigation). */
+export const InTabs = createContext(false);
 
 /* ─────────────────────────── Logo ─────────────────────────── */
 
-/** Rihla's mark: an eight-point İznik star on a turquoise tile, with a gold heart. */
-export function LogoMark({ size = 36 }: { size?: number }) {
-  const { colors } = useSettings();
+/** The mark: an R drawn as a route, from a start point to a destination. */
+export function LogoMark({ size = 38 }: { size?: number }) {
   return (
-    <View style={{ width: size, height: size + 3 }}>
-      <View style={{ position: 'absolute', top: 3, width: size, height: size, borderRadius: size * 0.3, backgroundColor: colors.dark ? '#0B4F55' : '#004A51' }} />
-      <LinearGradient
-        colors={['#0A9AA4', '#00717A']}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={{ width: size, height: size, borderRadius: size * 0.3, alignItems: 'center', justifyContent: 'center' }}
-      >
-        <Svg width={size * 0.74} height={size * 0.74} viewBox="0 0 40 40">
-          <Path
-            d="M20 2 L24.2 11.2 L33.4 7.6 L29.8 16.8 L38 20 L29.8 23.2 L33.4 32.4 L24.2 28.8 L20 38 L15.8 28.8 L6.6 32.4 L10.2 23.2 L2 20 L10.2 16.8 L6.6 7.6 L15.8 11.2 Z"
-            fill="#FFFFFF"
-          />
-          <Circle cx={20} cy={20} r={6.2} fill="#F0A818" />
-          <Circle cx={20} cy={20} r={2.4} fill="#C02B38" />
-        </Svg>
-      </LinearGradient>
-    </View>
+    <Svg width={size} height={size} viewBox="0 0 40 40">
+      <Rect width={40} height={40} rx={11} fill={BRAND.ultra} />
+      <Path
+        d="M12 30 V10.5 H20.5 A6.2 6.2 0 0 1 20.5 22.9 H12 M19.5 23 L28 30"
+        fill="none"
+        stroke={BRAND.saffron}
+        strokeWidth={4.6}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Circle cx={12} cy={30} r={4.2} fill="#FFFFFF" />
+      <Circle cx={28.5} cy={30} r={4.8} fill={BRAND.orange} stroke="#FFFFFF" strokeWidth={2.4} />
+    </Svg>
   );
 }
 
 export function Logo() {
-  const { colors } = useSettings();
+  const { isRTL } = useSettings();
   return (
     <Row gap={10}>
       <LogoMark />
-      <View>
-        <Txt variant="title" color={colors.primary} style={{ fontSize: 22, lineHeight: 25, letterSpacing: -0.5 }}>
-          Rihla
-        </Txt>
-        <Txt variant="tiny" dim style={{ letterSpacing: 0 }}>
-          رحلة · Yolculuk
-        </Txt>
-      </View>
+      <Txt variant="title" style={{ fontSize: 26, lineHeight: 32 }}>
+        {isRTL ? 'رحلة' : 'Rihla'}
+      </Txt>
     </Row>
   );
 }
 
-/* ─────────────────────────── Top bar ─────────────────────────── */
-
-const NEXT_THEME: Record<ThemeMode, ThemeMode> = { light: 'dark', dark: 'system', system: 'light' };
-const THEME_ICON = { light: 'sunny', dark: 'moon', system: 'contrast' } as const;
+const NEXT_MODE: Record<ThemeMode, ThemeMode> = { light: 'dark', dark: 'system', system: 'light' };
 
 export function ThemeToggle() {
   const { themeMode, set, t } = useSettings();
   return (
     <IconButton
-      name={THEME_ICON[themeMode]}
-      size={40}
+      name={themeMode === 'light' ? 'sunny' : themeMode === 'dark' ? 'moon' : 'contrast'}
+      size={42}
       accessibilityLabel={`${t('appearance')}: ${t(themeMode)}`}
-      onPress={() => set({ themeMode: NEXT_THEME[themeMode] })}
+      onPress={() => set({ themeMode: NEXT_MODE[themeMode] })}
     />
   );
 }
 
-/**
- * Sticky top bar: the çini band, then the logo (or a back button and title)
- * and actions. Sits on the page colour, like Sarman's header.
- */
-export function AppBar({ title, back, right }: { title?: string; back?: string; right?: ReactNode }) {
+/* ─────────────────────────── Navigation ─────────────────────────── */
+
+export const NAV = [
+  { name: 'journey', label: 'tabJourney', icon: ['compass', 'compass-outline'] },
+  { name: 'passport', label: 'tabPassport', icon: ['book', 'book-outline'] },
+  { name: 'settings', label: 'tabSettings', icon: ['options', 'options-outline'] },
+] as const;
+
+/** Page links in the wide top bar. */
+export function NavLinks({ active, onPress }: { active?: string; onPress?: (name: string) => void }) {
+  const { t, colors } = useSettings();
+  return (
+    <Row gap={6}>
+      {NAV.map((n) => {
+        const on = n.name === active;
+        return (
+          <Bouncy
+            key={n.name}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            accessibilityLabel={t(n.label)}
+            onPress={() => (onPress ? onPress(n.name) : router.navigate(`/${n.name}` as never))}
+            style={{ minHeight: 42, justifyContent: 'center', borderRadius: 21, paddingHorizontal: 20, backgroundColor: on ? colors.text : 'transparent' }}
+          >
+            <Txt variant="label" color={on ? colors.bg : colors.text} style={{ fontSize: 15, lineHeight: 20 }}>
+              {t(n.label)}
+            </Txt>
+          </Bouncy>
+        );
+      })}
+    </Row>
+  );
+}
+
+/** The top bar. Wide screens get the page links in it; phones get a back button or the logo. */
+export function AppBar({
+  title,
+  back,
+  right,
+  links,
+}: {
+  title?: string;
+  back?: string;
+  right?: ReactNode;
+  /** Page links on wide screens (off for welcome and sign-in). */
+  links?: ReactNode;
+}) {
   const { colors } = useSettings();
   const insets = useSafeAreaInsets();
-  const { md } = useLayout();
-  // Inside the tabs on a PC the sidebar already shows the logo.
-  const inSidebar = useContext(SidebarShown);
+  const { lg } = useLayout();
+  const pad = usePagePadding();
   return (
-    <View style={{ backgroundColor: alpha(colors.bg, 0.96), borderBottomWidth: 1, borderBottomColor: alpha(colors.border, 0.7), paddingTop: insets.top }}>
-      <TileBand />
-      <Row gap={12} style={{ width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center', paddingHorizontal: md ? 24 : 14, paddingVertical: 9, minHeight: 62 }}>
-        {back ? (
-          <>
+    <View style={{ backgroundColor: colors.bg, paddingTop: insets.top }}>
+      <Row gap={12} style={{ paddingHorizontal: pad, minHeight: lg ? 80 : 66 }}>
+        {(lg || !back) && <Logo />}
+        {back && (
+          <Row gap={12} style={{ flex: 1, [lg ? 'marginHorizontal' : 'margin']: lg ? 20 : 0 }}>
             <IconButton
               name="arrow-back"
-              size={40}
+              size={42}
               accessibilityLabel="back"
               onPress={() => (router.canGoBack() ? router.back() : router.replace(back as never))}
             />
-            <Txt variant="h3" numberOfLines={1} style={{ flex: 1 }}>
+            <Txt variant="h2" numberOfLines={1} style={{ flex: 1 }}>
               {title}
             </Txt>
-          </>
-        ) : (
-          <Row style={{ flex: 1 }}>
-            {inSidebar ? (title ? <Txt variant="h2">{title}</Txt> : null) : <Logo />}
           </Row>
         )}
+        {!back && <View style={{ flex: 1 }} />}
+        {lg && (links ?? (back ? <NavLinks /> : null))}
         {right}
       </Row>
     </View>
   );
 }
 
-/* ─────────────────────────── Paper + Screen ─────────────────────────── */
+/* ─────────────────────────── Screen ─────────────────────────── */
 
-/** Calm reading surface: text never sits on the tiles; the tiles frame it (`.paper`). */
-export function Paper({ children, style, onInnerWidth }: { children: ReactNode; style?: StyleProp<ViewStyle>; onInnerWidth?: (w: number) => void }) {
-  const { colors } = useSettings();
-  const { md, lg } = useLayout();
-  const padX = lg ? 32 : md ? 24 : 16;
-  return (
-    <View
-      onLayout={onInnerWidth ? (e) => onInnerWidth(Math.floor(e.nativeEvent.layout.width - padX * 2 - 2)) : undefined}
-      style={[
-        {
-          backgroundColor: alpha(colors.bg, 0.97),
-          borderWidth: 1,
-          borderColor: colors.border,
-          borderRadius: lg ? RADIUS.lg : RADIUS.md,
-          paddingHorizontal: padX,
-          paddingTop: md ? 28 : 20,
-          paddingBottom: md ? 36 : 28,
-          gap: md ? 22 : 18,
-          shadowColor: colors.dark ? '#000000' : '#282C46',
-          shadowOpacity: colors.dark ? 0.5 : 0.12,
-          shadowRadius: 24,
-          shadowOffset: { width: 0, height: 12 },
-        },
-        style,
-      ]}
-    >
-      {children}
-    </View>
-  );
-}
-
-/** A page: tiled backdrop, sticky top bar, and the content on a paper panel. */
+/** A page: plain background, top bar, and content across the full width of the screen. */
 export function Screen({
   children,
   bar,
   contentStyle,
 }: {
   children: ReactNode;
-  /** The top bar; defaults to the logo bar. Pass `null` for none. */
+  /** The top bar; tab pages have one by default. Pass `null` for none. */
   bar?: ReactNode;
   contentStyle?: StyleProp<ViewStyle>;
 }) {
+  const { colors } = useSettings();
   const insets = useSafeAreaInsets();
   const { md, lg } = useLayout();
+  const inTabs = useContext(InTabs);
+  const pad = usePagePadding();
   const [inner, setInner] = useState(0);
+  const dock = inTabs && !lg;
   return (
-    <View style={{ flex: 1 }}>
-      <Backdrop />
-      {bar === undefined ? <AppBar right={<ThemeToggle />} /> : bar}
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: lg ? 28 : md ? 18 : 8, paddingBottom: insets.bottom + (md ? 40 : 24) }}>
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      {bar === undefined ? lg && inTabs ? null : <AppBar right={<ThemeToggle />} /> : bar}
+      <ScrollView
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={{ paddingHorizontal: pad, paddingTop: md ? 12 : 4, paddingBottom: insets.bottom + (dock ? 116 : 48) }}
+      >
         <ContentWidthProvider value={inner || null}>
-          <Paper onInnerWidth={setInner} style={[{ width: '100%', maxWidth: MAX_CONTENT, alignSelf: 'center' }, contentStyle]}>
+          <View
+            onLayout={(e) => setInner(Math.floor(e.nativeEvent.layout.width))}
+            style={[{ width: '100%', alignSelf: 'center', gap: md ? 24 : 18 }, contentStyle]}
+          >
             {children}
-          </Paper>
+          </View>
         </ContentWidthProvider>
       </ScrollView>
     </View>
   );
 }
 
-/* ─────────────────────────── Hero card ─────────────────────────── */
+/* ─────────────────────────── Cover ─────────────────────────── */
 
-/**
- * The big coloured card that opens a page: gradient glaze, white İznik tiles,
- * a solid bottom edge, and a faint watermark or an illustration.
- */
-export function HeroCard({
-  colors: gradient,
-  children,
-  watermark,
-  art,
-  style,
-}: {
-  colors: readonly [string, string, ...string[]];
-  children: ReactNode;
-  /** Big faint element in the corner (an icon or emoji). */
-  watermark?: ReactNode;
-  /** An illustration drawn above the content (e.g. the skyline). */
-  art?: ReactNode;
-  style?: StyleProp<ViewStyle>;
-}) {
-  return (
-    <View style={{ paddingBottom: 5 }}>
-      <View style={[StyleSheet.absoluteFill, { top: 5, borderRadius: RADIUS.lg, backgroundColor: gradient[0] }]} />
-      <View style={[StyleSheet.absoluteFill, { top: 5, borderRadius: RADIUS.lg, backgroundColor: 'rgba(0,0,0,0.32)' }]} />
-      <LinearGradient colors={gradient} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[{ borderRadius: RADIUS.lg, overflow: 'hidden' }, style]}>
-        <TilePattern onColor opacity={0.3} />
-        {watermark && <View style={{ position: 'absolute', right: -20, bottom: -26, opacity: 0.16 }}>{watermark}</View>}
-        {art}
-        <View style={{ padding: 20, gap: 14 }}>{children}</View>
-      </LinearGradient>
-    </View>
-  );
-}
-
-/** Small translucent pill for hero cards (e.g. "Completed"). */
-export function HeroPill({ children }: { children: ReactNode }) {
+/** The block of solid colour that opens a page, with a picture beside the text (above it on phones). */
+export function Cover({ color, children, art }: { color: string; children: ReactNode; art: ReactNode }) {
+  const { flip } = useSettings();
+  const wide = useWide(700);
   return (
     <View
       style={{
-        alignSelf: 'flex-start',
-        backgroundColor: 'rgba(255,255,255,0.2)',
-        borderColor: 'rgba(255,255,255,0.4)',
-        borderWidth: 2,
-        borderRadius: 999,
-        paddingHorizontal: 12,
-        paddingVertical: 4,
+        backgroundColor: color,
+        borderRadius: wide ? RADIUS.xl : RADIUS.lg,
+        overflow: 'hidden',
+        flexDirection: wide ? (flip ? 'row-reverse' : 'row') : 'column-reverse',
+        minHeight: wide ? 260 : undefined,
       }}
     >
-      {children}
+      <View style={{ padding: wide ? 40 : 20, gap: 14, flex: wide ? 1.1 : undefined, justifyContent: 'center' }}>{children}</View>
+      <View style={wide ? { flex: 1 } : { height: 140 }}>{art}</View>
     </View>
   );
 }

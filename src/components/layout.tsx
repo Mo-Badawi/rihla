@@ -1,10 +1,10 @@
 /**
  * Responsive layout: the same screens work on a phone, a tablet and a PC.
  *
- * - `useLayout()` gives window breakpoints (sidebar or bottom tabs).
+ * - `useLayout()` gives window breakpoints.
  * - <Screen> measures its content area and shares the width through
  *   `useContentWidth()`, so each screen picks its own columns from the space
- *   it really has (a PC with the sidebar open has less than the full window).
+ *   it really has.
  * - <Grid> lays children out in as many columns as fit (CSS auto-fill).
  * - <Split> puts a main column and a side column next to each other when
  *   there is room, and stacks them on narrow screens.
@@ -14,14 +14,16 @@ import { useWindowDimensions, View, type StyleProp, type ViewStyle } from 'react
 import { useSettings } from '@/store/settings';
 
 export const BP = { md: 768, lg: 1024, xl: 1280 };
-/** Widest the content gets, so lines stay readable on huge monitors. */
-export const MAX_CONTENT = 1240;
-/** Width of the desktop sidebar. */
-export const SIDEBAR = 264;
 
 export function useLayout() {
   const { width, height } = useWindowDimensions();
-  return { width, height, md: width >= BP.md, lg: width >= BP.lg, xl: width >= BP.xl, sidebar: width >= BP.lg };
+  return { width, height, md: width >= BP.md, lg: width >= BP.lg, xl: width >= BP.xl };
+}
+
+/** Space at the left and right edge of a page. */
+export function usePagePadding() {
+  const { md, xl } = useLayout();
+  return xl ? 48 : md ? 32 : 16;
 }
 
 const ContentWidth = createContext<number | null>(null);
@@ -30,9 +32,10 @@ export const ContentWidthProvider = ContentWidth.Provider;
 /** Inner width of the page's content (falls back to an estimate from the window). */
 export function useContentWidth() {
   const measured = useContext(ContentWidth);
-  const { width, sidebar } = useLayout();
+  const { width } = useLayout();
+  const pad = usePagePadding();
   if (measured) return measured;
-  return Math.min(MAX_CONTENT, width - (sidebar ? SIDEBAR : 0)) - (width >= BP.md ? 80 : 50);
+  return width - pad * 2;
 }
 
 /** Wide = enough room for two real columns. */

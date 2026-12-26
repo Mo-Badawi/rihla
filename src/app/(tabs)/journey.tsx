@@ -1,29 +1,38 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
-import { Skyline } from '@/components/illustrations/Skyline';
+import { BosphorusPoster } from '@/components/illustrations/BosphorusPoster';
 import { Grid, useWide } from '@/components/layout';
+import { PlaceCard } from '@/components/PlaceCard';
 import { Screen } from '@/components/Screen';
-import { Bouncy, Button, Card, Icon, Illustration, Pill, ProgressBar, RADIUS, Row, SectionTitle, StatCard, Txt } from '@/components/ui';
+import { Barcode, Board, Bouncy, BRAND, Button, Card, Icon, PageHeader, Pill, ProgressBar, Row, SectionTitle, Stamp, Ticket, Txt } from '@/components/ui';
 import { CITIES, COUNTRIES, PLACES } from '@/data/world';
 import { useAuth } from '@/store/auth';
 import { useProgress } from '@/store/progress';
 import { useSettings } from '@/store/settings';
 
-/** Turkish greetings by the clock: the app is about Türkiye, so we greet in Turkish. */
-function greeting(hour: number) {
-  if (hour < 12) return { tr: 'Günaydın', key: 'goodMorning' } as const;
-  if (hour < 18) return { tr: 'İyi günler', key: 'goodAfternoon' } as const;
-  return { tr: 'İyi akşamlar', key: 'goodEvening' } as const;
+const greetingKey = (hour: number) => (hour < 12 ? 'goodMorning' : hour < 18 ? 'goodAfternoon' : 'goodEvening');
+
+/** One printed field on the boarding pass. */
+function Field({ label, value }: { label: string; value: string }) {
+  return (
+    <View style={{ flex: 1 }}>
+      <Txt variant="small" dim>
+        {label}
+      </Txt>
+      <Txt variant="h2" numberOfLines={1}>
+        {value}
+      </Txt>
+    </View>
+  );
 }
 
 export default function Journey() {
-  const { t, l, colors, lang, flip } = useSettings();
+  const { t, l, colors, isRTL, flip } = useSettings();
   const { session } = useAuth();
   const progress = useProgress();
+  const wide = useWide(820);
 
-  const g = greeting(new Date().getHours());
   const name = session?.user.name.split(' ')[0] ?? t('traveler');
-
   const city = CITIES[progress.currentCityId ?? 'istanbul'];
   const stats = progress.cityStats(city);
   const acts = progress.activityStats(city);
@@ -31,8 +40,8 @@ export default function Journey() {
   const done = !!progress.completed[city.id];
   const gems = Object.keys(progress.visits).filter((id) => PLACES[id]?.gem && !PLACES[id]?.kind).length;
   const totalGems = city.places.filter((p) => p.gem).length;
+  const mustSee = city.places.filter((p) => p.must && !progress.visits[p.id]).slice(0, wide ? 8 : 4);
 
-  const wide = useWide(820);
   const go = () => {
     if (!started) progress.startCity(city.id);
     router.push(`/city/${city.id}`);
@@ -40,198 +49,167 @@ export default function Journey() {
 
   return (
     <Screen>
-      {/* Greeting */}
-      <Row gap={14}>
-        <Illustration emoji="🧳" size="lg" glaze={0} />
-        <View style={{ flex: 1, gap: 6 }}>
-          <Txt variant="display" style={{ fontSize: 27, lineHeight: 33 }}>
-            {lang === 'tr' ? g.tr : t(g.key)}
-            {lang === 'ar' ? '، ' : ', '}
-            {name}!
-          </Txt>
-          {lang !== 'tr' && (
-            <Row
-              style={{
-                alignSelf: 'flex-start',
-                backgroundColor: colors.surfaceAlt,
-                borderRadius: 12,
-                paddingHorizontal: 10,
-                paddingVertical: 4,
-              }}
-              gap={6}
-            >
-              <Txt style={{ fontSize: 14, lineHeight: 18 }}>🇹🇷</Txt>
-              <Txt variant="small" dim>
-                <Txt variant="small" style={{ fontWeight: '700' }}>
-                  {g.tr}
-                </Txt>{' '}
-                = {t(g.key)}
-              </Txt>
-            </Row>
-          )}
-        </View>
-      </Row>
+      <PageHeader title={`${t(greetingKey(new Date().getHours()))}${isRTL ? '، ' : ', '}${name}!`} />
 
-      {/* Continue the journey: skyline on top, then the call to action */}
-      <Card
-        style={{
-          padding: 0,
-          overflow: 'hidden',
-          flexDirection: wide ? (flip ? 'row-reverse' : 'row') : 'column',
-        }}
-      >
-        <View
-          style={
-            wide
-              ? { flex: 1.1, minHeight: 300, overflow: 'hidden' }
-              : {
-                  height: 168,
-                  overflow: 'hidden',
-                  borderTopLeftRadius: RADIUS.lg - 2,
-                  borderTopRightRadius: RADIUS.lg - 2,
-                }
-          }
-        >
-          <Skyline height={wide ? '100%' : 168} />
-        </View>
-        <View
-          style={{
-            padding: wide ? 28 : 20,
-            gap: 12,
-            flex: wide ? 1 : undefined,
-            justifyContent: 'center',
-          }}
-        >
-          <Txt variant="label" color={colors.primary}>
-            {city.emoji} {started ? t('continueJourney') : l(city.name)}
-          </Txt>
-          <Txt variant="display" style={wide ? undefined : { fontSize: 26, lineHeight: 32 }}>
-            {started ? l(city.tagline) : t('heroTitle')}
-          </Txt>
-          {!started && <Txt dim>{t('heroSub')}</Txt>}
-          <View style={{ gap: 6 }}>
-            <Row style={{ justifyContent: 'space-between' }}>
-              <Txt variant="small" dim style={{ fontWeight: '600' }}>
-                {t('placesN', { n: stats.total })}
+      {/* Your boarding pass */}
+      <Ticket
+        row={wide}
+        r={wide ? 16 : 12}
+        color={BRAND.ultra}
+        stubColor={colors.surface}
+        stubStyle={wide ? { width: 340 } : undefined}
+        style={{ borderRadius: wide ? 28 : 20 }}
+        main={
+          <View style={{ flexGrow: 1, flexDirection: wide ? (flip ? 'row-reverse' : 'row') : 'column-reverse', minHeight: wide ? 420 : undefined }}>
+            <View style={{ flex: wide ? 1 : undefined, padding: wide ? 44 : 22, gap: 14, justifyContent: 'center' }}>
+              <Txt variant="hero" color="#fff" style={wide ? undefined : { fontSize: 36, lineHeight: 40 }}>
+                {started ? l(city.tagline) : t('heroTitle')}
               </Txt>
-              <Txt variant="small" color={colors.primary} style={{ fontWeight: '800' }}>
-                {t('ofTotal', { done: stats.done, total: stats.total })} · {Math.round(stats.pct * 100)}%
-              </Txt>
-            </Row>
-            <ProgressBar pct={stats.pct} tone={done ? 'good' : 'brand'} />
+              {!started && (
+                <Txt color="#fff" style={{ fontSize: 18, lineHeight: 26 }}>
+                  {t('heroSub')}
+                </Txt>
+              )}
+              <Button
+                title={done ? t('completed') : started ? t('continueJourney') : t('startJourney')}
+                kind="accent"
+                size="lg"
+                iconEnd={done ? 'trophy' : 'arrow-forward'}
+                onPress={go}
+                style={{ alignSelf: wide ? 'flex-start' : 'stretch', marginTop: 6, paddingHorizontal: 28 }}
+              />
+            </View>
+            <View style={wide ? { flex: 1.1 } : { height: 190 }}>
+              <BosphorusPoster />
+            </View>
           </View>
-          <Button
-            title={done ? t('completed') + ' 🏆' : started ? t('continueJourney') : t('startJourney')}
-            icon={started ? 'navigate' : 'rocket'}
-            iconEnd={done ? undefined : 'arrow-forward'}
-            kind={done ? 'gold' : 'primary'}
-            size="lg"
-            onPress={go}
-          />
-        </View>
-      </Card>
+        }
+        stub={
+          <View style={{ flexGrow: 1, padding: wide ? 28 : 20, gap: 16 }}>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <Txt variant="label" dim>
+                {t('boardingPass')}
+              </Txt>
+              {!wide && <Barcode seed={city.id} height={22} />}
+            </Row>
+            <Txt variant="hero" color={colors.primary} style={{ fontSize: 72, lineHeight: 76, letterSpacing: -2 }}>
+              {city.code}
+            </Txt>
+            <Row gap={12} style={{ alignItems: 'flex-start' }}>
+              <Field label={t('destination')} value={l(city.name)} />
+              <Field label={t('placesVisited')} value={`${stats.done}/${stats.total}`} />
+            </Row>
+            <ProgressBar pct={stats.pct} tone={done ? 'good' : 'brand'} height={18} />
+            {wide && (
+              <>
+                <View style={{ flexGrow: 1 }} />
+                <Barcode seed={city.id} height={48} />
+              </>
+            )}
+          </View>
+        }
+      />
 
-      {/* Stats */}
-      <Grid min={150} max={4} gap={10}>
-        <StatCard label={t('placesVisited')} value={`${stats.done}/${stats.total}`} icon="checkmark-done" tone="success" ring={stats.pct} />
-        <StatCard label={t('gemsFound')} value={`${gems}/${totalGems}`} icon="diamond" tone="gem" />
-        <StatCard label={t('activitiesCount')} value={`${acts.done}/${acts.total}`} icon="flash" tone="accent" />
-        <StatCard label={t('citiesDone')} value={Object.keys(progress.completed).length} icon="trophy" tone="must" />
-      </Grid>
+      <Board
+        items={[
+          { label: t('placesVisited'), value: `${stats.done}/${stats.total}` },
+          { label: t('gemsFound'), value: `${gems}/${totalGems}` },
+          { label: t('activitiesCount'), value: `${acts.done}/${acts.total}` },
+          { label: t('citiesDone'), value: Object.keys(progress.completed).length },
+        ]}
+      />
 
-      <Grid min={380} max={2} gap={18}>
-        {/* Things to do */}
-        {!!city.activities?.length && (
-          <Bouncy onPress={() => router.push(`/city/${city.id}?tab=activities`)} accessibilityLabel={t('tabActivities')}>
-            <Card style={{ gap: 12 }}>
-              <Row gap={14}>
-                <Illustration emoji="🪂" size="md" glaze={2} />
-                <View style={{ flex: 1, gap: 3 }}>
-                  <Txt variant="h2">{t('tabActivities')}</Txt>
-                  <Txt variant="small" dim>
-                    {t('activitiesTeaser', { n: city.activities.length })}
-                  </Txt>
-                </View>
-                <Icon name="chevron-forward" color={colors.textDim} />
+      {mustSee.length > 0 && (
+        <>
+          <SectionTitle title={t('startHere')} />
+          <Grid min={300} max={4} gap={12}>
+            {mustSee.map((p) => (
+              <PlaceCard key={p.id} place={p} />
+            ))}
+          </Grid>
+        </>
+      )}
+
+      {!!city.activities?.length && (
+        <Bouncy onPress={() => router.push(`/city/${city.id}?tab=activities`)} accessibilityLabel={t('tabActivities')} style={{ marginTop: 14 }}>
+          <View
+            style={{
+              backgroundColor: BRAND.orange,
+              borderRadius: 20,
+              padding: wide ? 36 : 22,
+              gap: 18,
+              flexDirection: wide ? (flip ? 'row-reverse' : 'row') : 'column',
+              alignItems: wide ? 'center' : 'stretch',
+            }}
+          >
+            <View style={{ flex: wide ? 1 : undefined, gap: 6 }}>
+              <Row gap={10}>
+                <Txt variant="display" color={BRAND.ink}>
+                  {t('tabActivities')}
+                </Txt>
+                <Icon name="arrow-forward" size={28} color={BRAND.ink} />
               </Row>
-              <ProgressBar pct={acts.total ? acts.done / acts.total : 0} tone="gold" height={12} />
-            </Card>
-          </Bouncy>
-        )}
+              <Txt color={BRAND.ink}>{t('activitiesTeaser', { n: city.activities.length })}</Txt>
+            </View>
+            <Row gap={wide ? 14 : 8} style={{ justifyContent: wide ? 'flex-end' : 'space-between' }}>
+              {(['🪂', '🏹', '🐎', '🤿'] as const).map((e, i) => (
+                <View key={e} style={{ transform: [{ rotate: `${[-5, 3, -3, 5][i]}deg` }] }}>
+                  <Stamp emoji={e} size={wide ? 'lg' : 'md'} tone={(['primary', 'success', 'must', 'cobalt'] as const)[i]} />
+                </View>
+              ))}
+            </Row>
+          </View>
+        </Bouncy>
+      )}
 
-        <View style={{ gap: 14 }}>
-          <SectionTitle title={t('yourWorld')} emoji="🌍" />
-
-          {COUNTRIES.map((country) => {
-            const open = country.cityIds.length > 0;
-            return (
-              <Card key={country.id} style={{ gap: 14 }}>
-                <Row gap={12}>
-                  <Illustration emoji={country.flag} size="sm" />
-                  <Txt variant="h2" style={{ flex: 1 }}>
-                    {l(country.name)}
-                  </Txt>
-                  {!open && <Pill label={t('comingSoon')} icon="lock-closed" />}
-                </Row>
-
-                {country.cityIds.map((id) => {
-                  const c = CITIES[id];
-                  const s = progress.cityStats(c);
-                  const cityDone = !!progress.completed[id];
-                  return (
-                    <Bouncy
-                      key={id}
-                      accessibilityLabel={l(c.name)}
-                      onPress={() => {
-                        if (!progress.started[id]) progress.startCity(id);
-                        router.push(`/city/${id}`);
-                      }}
-                    >
-                      <View
-                        style={{
-                          backgroundColor: colors.surfaceAlt,
-                          borderRadius: RADIUS.md,
-                          padding: 12,
-                          gap: 10,
-                        }}
-                      >
-                        <Row gap={12}>
-                          <Illustration emoji={c.emoji} size="sm" glaze={0} />
-                          <View style={{ flex: 1 }}>
-                            <Txt variant="h3">{l(c.name)}</Txt>
-                            <Txt variant="small" dim>
-                              {cityDone
-                                ? t('completed') + ' 🏆'
-                                : t('ofTotal', {
-                                    done: s.done,
-                                    total: s.total,
-                                  })}
-                            </Txt>
-                          </View>
-                          <Icon name="chevron-forward" color={colors.textDim} />
-                        </Row>
-                        <ProgressBar pct={s.pct} tone={cityDone ? 'good' : 'brand'} height={10} track={colors.surface} />
-                      </View>
-                    </Bouncy>
-                  );
-                })}
-
-                {country.upcoming.length > 0 && (
-                  <View style={{ gap: 8 }}>
-                    <Txt variant="label" dim>
-                      {t('comingNext')}
+      <SectionTitle title={t('yourWorld')} />
+      <Grid min={400} max={3} gap={14}>
+        {COUNTRIES.map((country) => (
+          <Card key={country.id} style={{ gap: 16, flexGrow: 1 }}>
+            <Row gap={14}>
+              <Stamp emoji={country.flag} size="md" tone="primary" />
+              <Txt variant="title" style={{ flex: 1 }}>
+                {l(country.name)}
+              </Txt>
+              {!country.cityIds.length && <Pill label={t('comingSoon')} />}
+            </Row>
+            {country.cityIds.map((id) => {
+              const c = CITIES[id];
+              const s = progress.cityStats(c);
+              const cityDone = !!progress.completed[id];
+              return (
+                <Bouncy
+                  key={id}
+                  accessibilityLabel={l(c.name)}
+                  onPress={() => {
+                    if (!progress.started[id]) progress.startCity(id);
+                    router.push(`/city/${id}`);
+                  }}
+                  style={{ gap: 10 }}
+                >
+                  <Row gap={12}>
+                    <Txt variant="h2" color={colors.primary}>
+                      {c.code}
                     </Txt>
-                    <Row gap={6} style={{ flexWrap: 'wrap' }}>
-                      {country.upcoming.map((u, i) => (
-                        <Pill key={i} label={l(u)} icon="lock-closed" />
-                      ))}
-                    </Row>
-                  </View>
-                )}
-              </Card>
-            );
-          })}
-        </View>
+                    <Txt variant="h3" style={{ flex: 1 }}>
+                      {l(c.name)}
+                    </Txt>
+                    <Txt variant="small" dim>
+                      {cityDone ? t('completed') : t('ofTotal', { done: s.done, total: s.total })}
+                    </Txt>
+                    <Icon name="chevron-forward" size={18} color={colors.textDim} />
+                  </Row>
+                  <ProgressBar pct={s.pct} tone={cityDone ? 'good' : 'brand'} />
+                </Bouncy>
+              );
+            })}
+            {country.upcoming.length > 0 && (
+              <Txt variant="small" dim>
+                {t('comingNext')}: {country.upcoming.map((u) => l(u)).join(isRTL ? '، ' : ', ')}
+              </Txt>
+            )}
+          </Card>
+        ))}
       </Grid>
     </Screen>
   );

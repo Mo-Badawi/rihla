@@ -4,7 +4,7 @@ import { Alert, Platform, View } from 'react-native';
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { Screen } from '@/components/Screen';
 import { Grid } from '@/components/layout';
-import { Button, Card, IconBadge, Illustration, PageHeader, Row, SectionTitle, Segmented, Toggle, Txt, type IconName, type ToneName } from '@/components/ui';
+import { Button, Card, IconBadge, PageHeader, Row, SectionTitle, Segmented, Stamp, Toggle, Txt, type IconName, type ToneName } from '@/components/ui';
 import { CONFIG } from '@/config';
 import { useAuth } from '@/store/auth';
 import { useProgress } from '@/store/progress';
@@ -53,9 +53,9 @@ export default function Settings() {
 
   return (
     <Screen>
-      <PageHeader emoji="⚙️" title={t('tabSettings')} />
+      <PageHeader title={t('tabSettings')} />
 
-      <Grid min={380} max={2} gap={22}>
+      <Grid min={420} max={3} gap={28}>
         <View style={{ gap: 14 }}>
           {/* Account */}
           <SectionTitle title={t('account')} />
@@ -69,8 +69,6 @@ export default function Settings() {
                       height: 52,
                       borderRadius: 26,
                       backgroundColor: colors.primary,
-                      borderBottomWidth: 4,
-                      borderBottomColor: colors.primaryInk,
                       alignItems: 'center',
                       justifyContent: 'center',
                     }}
@@ -91,7 +89,7 @@ export default function Settings() {
             ) : (
               <>
                 <Row gap={12}>
-                  <Illustration emoji="🎒" size="md" glaze={2} />
+                  <Stamp emoji="🎒" size="md" tone="accent" />
                   <Txt style={{ flex: 1 }} dim>
                     {t('guest')}
                   </Txt>
@@ -135,7 +133,7 @@ export default function Settings() {
           <Card tone="cobalt" style={{ gap: 8 }}>
             <Row gap={10}>
               <IconBadge name="map" tone="cobalt" size={36} />
-              <Txt variant="label" color={colors.cobalt}>
+              <Txt variant="label" color={colors.cobaltInk}>
                 {t('roadmap')}
               </Txt>
             </Row>

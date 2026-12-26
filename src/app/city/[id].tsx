@@ -4,24 +4,27 @@ import { ActivityIndicator, View } from 'react-native';
 import { ActivitiesView } from '@/components/ActivitiesView';
 import { CityMap } from '@/components/map/CityMap';
 import { CheckButton, PlaceCard } from '@/components/PlaceCard';
-import { AppBar, HeroCard, HeroPill, Screen } from '@/components/Screen';
-import { Grid, Split, useWide } from '@/components/layout';
-import { TreasureMap, type MapStop } from '@/components/TreasureMap';
+import { AppBar, Cover, Screen, ThemeToggle } from '@/components/Screen';
+import { BosphorusPoster } from '@/components/illustrations/BosphorusPoster';
+import { Grid, Split, useLayout, useWide } from '@/components/layout';
+import { DistrictLine, type LineStop } from '@/components/DistrictLine';
 import {
-  alpha,
+  Barcode,
   Bouncy,
+  BRAND,
   Button,
   Card,
   Chip,
   Icon,
   IconButton,
-  Illustration,
   Pill,
   ProgressBar,
-  ProgressRing,
   Row,
   SearchBox,
   Segmented,
+  Stamp,
+  Tag,
+  Ticket,
   Txt,
 } from '@/components/ui';
 import type { Place } from '@/data/types';
@@ -46,7 +49,8 @@ export default function CityScreen() {
   const [view, setView] = useState<View_>('districts');
   const [query, setQuery] = useState('');
   const wideMap = useWide(900);
-  /** The district opened on the treasure map: null = the one you're on, 'all' = every district. */
+  const { lg } = useLayout();
+  /** The district opened on the metro line: null = the one you're on, 'all' = every district. */
   const [open, setOpen] = useState<string | null>(null);
   const { here, locating, denied, locate } = useLocation();
 
@@ -89,19 +93,20 @@ export default function CityScreen() {
   const units = { m: t('m'), km: t('km') };
   const routeKm = route.reduce((s, r) => s + r.legKm, 0);
 
-  // Treasure map stops: completed districts are gold, the first unfinished one is "current".
+  // Metro line stops: the first unfinished district is "current".
   const dStats = city.districts.map((d) => progress.districtStats(city, d.id));
   const isComplete = (i: number) => dStats[i].total > 0 && dStats[i].done === dStats[i].total;
   const currentIdx = city.districts.findIndex((_, i) => !isComplete(i));
   const currentId = currentIdx >= 0 ? city.districts[currentIdx].id : null;
-  const stops: MapStop[] = city.districts.map((d, i) => ({
+  const stops: LineStop[] = city.districts.map((d, i) => ({
     id: d.id,
     emoji: d.emoji,
     label: l(d.name)
       .split(/[:：]/)[0]
       .split(/,|&|،| ve | و/)[0]
       .trim(),
-    sub: `${dStats[i].done}/${dStats[i].total}`,
+    done: dStats[i].done,
+    total: dStats[i].total,
     state: isComplete(i) ? 'completed' : i === currentIdx ? 'current' : 'open',
   }));
   const searching = !!query.trim() || filter !== 'all';
@@ -111,40 +116,33 @@ export default function CityScreen() {
   const bar = (
     <AppBar
       back="/journey"
-      title={`${city.emoji} ${l(city.name)}`}
-      right={<IconButton name="map" size={40} accessibilityLabel={t('fullScreen')} onPress={() => router.push(`/map/${city.id}`)} />}
+      title={l(city.name)}
+      right={
+        <>
+          <IconButton name="map" size={42} accessibilityLabel={t('fullScreen')} onPress={() => router.push(`/map/${city.id}`)} />
+          {lg && <ThemeToggle />}
+        </>
+      }
     />
   );
 
   return (
     <Screen bar={bar}>
-      <HeroCard colors={city.colors} watermark={<Txt style={{ fontSize: 170, lineHeight: 200 }}>{city.emoji}</Txt>}>
-        {progress.completed[city.id] && (
-          <HeroPill>
-            <Txt variant="small" color="#fff" style={{ fontWeight: '700' }}>
-              🏆 {t('completed')}
-            </Txt>
-          </HeroPill>
-        )}
-        <Row gap={16}>
-          <View style={{ flex: 1, gap: 4 }}>
-            <Txt variant="hero" color="#fff">
-              {l(city.name)}
-            </Txt>
-            <Txt color="rgba(255,255,255,0.92)" style={{ fontWeight: '500' }}>
-              {l(city.tagline)}
-            </Txt>
-          </View>
-          <ProgressRing pct={stats.pct} size={86} stroke={9} color="#fff" track="rgba(255,255,255,0.25)">
-            <Txt color="#fff" center variant="title" style={{ fontSize: 22, lineHeight: 26 }}>
-              {stats.done}
-            </Txt>
-            <Txt color="rgba(255,255,255,0.85)" center variant="tiny">
-              / {stats.total}
-            </Txt>
-          </ProgressRing>
-        </Row>
-      </HeroCard>
+      <Cover color={BRAND.ultra} art={<BosphorusPoster />}>
+        {progress.completed[city.id] && <Tag label={t('completed')} icon="trophy" color={BRAND.ink} bg={BRAND.saffron} />}
+        <Txt variant="hero" color="#fff" style={wideMap ? { fontSize: 76, lineHeight: 80 } : undefined}>
+          {l(city.name)}
+        </Txt>
+        <Txt color="#fff" style={{ fontSize: 18, lineHeight: 26 }}>
+          {l(city.tagline)}
+        </Txt>
+        <View style={{ gap: 8, maxWidth: 460 }}>
+          <ProgressBar pct={stats.pct} tone="saffron" height={18} track="rgba(255,255,255,0.7)" />
+          <Txt variant="small" color="#fff">
+            {t('placesVisited')}: {stats.done}/{stats.total}
+          </Txt>
+        </View>
+      </Cover>
 
       {!!city.activities?.length && (
         <Segmented<Mode>
@@ -165,56 +163,83 @@ export default function CityScreen() {
             sideFirst
             sideWidth={380}
             breakpoint={900}
+            gap={wideMap ? 32 : 18}
             side={
               <>
                 {/* Closest next stop */}
                 {next ? (
-                  <Card style={{ gap: 12 }}>
-                    <Row style={{ justifyContent: 'space-between' }}>
-                      <Txt variant="label" color={colors.accent}>
-                        🧭 {t('closestNext')}
-                      </Txt>
-                      <Bouncy onPress={locate} disabled={locating} accessibilityLabel={t('useMyLocation')}>
-                        <Row gap={5} style={{ borderRadius: 999, borderWidth: 2, borderColor: colors.border, paddingHorizontal: 10, paddingVertical: 4 }}>
-                          {locating ? <ActivityIndicator size="small" color={colors.primary} /> : <Icon name="locate" size={14} color={colors.primary} />}
-                          <Txt variant="tiny" color={colors.primary} style={{ fontWeight: '700' }}>
-                            {locating ? t('locating') : t('useMyLocation')}
+                  <Ticket
+                    color={BRAND.saffron}
+                    dot={BRAND.ink}
+                    main={
+                      <View style={{ padding: 20, paddingBottom: 16, gap: 10 }}>
+                        <Txt variant="label" color={BRAND.ink}>
+                          {t('closestNext')}
+                        </Txt>
+                        <Row gap={12}>
+                          <Bouncy style={{ flex: 1, gap: 4 }} onPress={() => router.push(`/place/${next.place.id}`)} accessibilityLabel={l(next.place.name)}>
+                            <Txt variant="title" color={BRAND.ink}>
+                              {l(next.place.name)}
+                            </Txt>
+                            <Txt variant="small" color={BRAND.ink}>
+                              {formatDistance(next.km, units)} {startLabel}
+                            </Txt>
+                          </Bouncy>
+                          <CheckButton placeId={next.place.id} size={50} ink />
+                        </Row>
+                        {denied && (
+                          <Txt variant="small" color={BRAND.ink} style={{ fontWeight: '600' }}>
+                            {t('locationDenied')}
                           </Txt>
+                        )}
+                      </View>
+                    }
+                    stub={
+                      <Bouncy onPress={locate} disabled={locating} accessibilityLabel={t('useMyLocation')}>
+                        <Row gap={8} style={{ minHeight: 52, justifyContent: 'space-between', paddingHorizontal: 20 }}>
+                          <Row gap={7}>
+                            {locating ? <ActivityIndicator size="small" color={BRAND.ink} /> : <Icon name="locate" size={18} color={BRAND.ink} />}
+                            <Txt variant="label" color={BRAND.ink}>
+                              {locating ? t('locating') : t('useMyLocation')}
+                            </Txt>
+                          </Row>
+                          <Barcode seed={next.place.id} height={22} color={BRAND.ink} />
                         </Row>
                       </Bouncy>
-                    </Row>
-                    <Row gap={12}>
-                      <Bouncy style={{ flex: 1, gap: 3 }} onPress={() => router.push(`/place/${next.place.id}`)} accessibilityLabel={l(next.place.name)}>
-                        <Txt variant="h2">{l(next.place.name)}</Txt>
-                        <Txt variant="small" dim>
-                          📍 {formatDistance(next.km, units)} {startLabel}
-                        </Txt>
-                      </Bouncy>
-                      <CheckButton placeId={next.place.id} size={48} />
-                    </Row>
-                    {denied && (
-                      <Txt variant="small" color={colors.danger}>
-                        {t('locationDenied')}
-                      </Txt>
-                    )}
-                  </Card>
+                    }
+                  />
                 ) : (
-                  <Card tone="must" style={{ alignItems: 'center', gap: 8 }}>
-                    <Illustration emoji="🏆" size="lg" glaze={3} />
+                  <Card tone="must" style={{ alignItems: 'center', gap: 12 }}>
+                    <Stamp emoji="🏆" size="lg" tone="must" />
                     <Txt variant="h2" center>
                       {t('allVisited')}
                     </Txt>
                   </Card>
                 )}
 
+                {view === 'districts' && !searching && (
+                  <>
+                    <DistrictLine vertical={wideMap} stops={stops} selected={openId === 'all' ? null : openId} onSelect={setOpen} />
+                    <Row gap={8} style={{ justifyContent: 'space-between' }}>
+                      <Txt variant="small" dim style={{ flex: 1 }}>
+                        {t('tapDistrict')}
+                      </Txt>
+                      <Chip label={t('allDistricts')} icon="list" active={openId === 'all'} onPress={() => setOpen(openId === 'all' ? null : 'all')} />
+                    </Row>
+                  </>
+                )}
+              </>
+            }
+            main={
+              <>
                 <SearchBox value={query} onChangeText={setQuery} placeholder={t('search')} />
 
                 <Row gap={8} style={{ flexWrap: 'wrap' }}>
                   <Chip label={t('all')} active={filter === 'all'} onPress={() => setFilter('all')} />
-                  <Chip label={t('gems')} icon="diamond" tone="gem" active={filter === 'gems'} onPress={() => setFilter('gems')} />
-                  <Chip label={t('mustSee')} icon="star" tone="must" active={filter === 'must'} onPress={() => setFilter('must')} />
+                  <Chip label={t('gems')} icon="diamond" active={filter === 'gems'} onPress={() => setFilter('gems')} />
+                  <Chip label={t('mustSee')} icon="star" active={filter === 'must'} onPress={() => setFilter('must')} />
                   <Chip label={t('toVisit')} icon="ellipse-outline" active={filter === 'todo'} onPress={() => setFilter('todo')} />
-                  <Chip label={t('visited')} icon="checkmark-circle" tone="success" active={filter === 'done'} onPress={() => setFilter('done')} />
+                  <Chip label={t('visited')} icon="checkmark-circle" active={filter === 'done'} onPress={() => setFilter('done')} />
                 </Row>
 
                 <Segmented<View_>
@@ -227,28 +252,9 @@ export default function CityScreen() {
                   ]}
                 />
 
-                {view === 'districts' && (
-                  <>
-                    {!searching && (
-                      <>
-                        <TreasureMap title={l(city.name)} stops={stops} selected={openId === 'all' ? null : openId} onSelect={setOpen} />
-                        <Row gap={8} style={{ justifyContent: 'space-between' }}>
-                          <Txt variant="small" dim style={{ flex: 1 }}>
-                            {t('tapDistrict')}
-                          </Txt>
-                          <Chip label={t('allDistricts')} icon="list" active={openId === 'all'} onPress={() => setOpen(openId === 'all' ? null : 'all')} />
-                        </Row>
-                      </>
-                    )}
-                  </>
-                )}
-              </>
-            }
-            main={
-              <>
                 {filtered.length === 0 && (
                   <Card style={{ alignItems: 'center', gap: 8 }}>
-                    <Illustration emoji="🔍" size="md" />
+                    <Stamp emoji="🔍" size="md" />
                     <Txt dim center>
                       {t('noResults')}
                     </Txt>
@@ -263,20 +269,20 @@ export default function CityScreen() {
                       const ds = progress.districtStats(city, d.id);
                       const complete = ds.done === ds.total;
                       return (
-                        <View key={d.id} style={{ gap: 10 }}>
-                          <Row gap={12} style={{ paddingTop: 4 }}>
-                            <Illustration emoji={d.emoji} size="sm" />
+                        <View key={d.id} style={{ gap: 16 }}>
+                          <Row gap={16} style={{ paddingTop: 4 }}>
+                            <Stamp emoji={d.emoji} size="md" />
                             <View style={{ flex: 1, gap: 6 }}>
                               <Row style={{ justifyContent: 'space-between' }} gap={8}>
-                                <Txt variant="h3" style={{ flexShrink: 1 }}>
+                                <Txt variant="title" style={{ flexShrink: 1 }}>
                                   {l(d.name)}
                                 </Txt>
                                 <Pill label={`${complete ? '✓ ' : ''}${ds.done}/${ds.total}`} tone={complete ? 'success' : 'muted'} />
                               </Row>
-                              <ProgressBar pct={ds.total ? ds.done / ds.total : 0} height={8} tone={complete ? 'good' : 'brand'} />
+                              <ProgressBar pct={ds.total ? ds.done / ds.total : 0} height={14} tone={complete ? 'good' : 'brand'} />
                             </View>
                           </Row>
-                          <Grid min={320} max={3} gap={10}>
+                          <Grid min={300} max={5} gap={12}>
                             {places.map((p: Place) => (
                               <PlaceCard key={p.id} place={p} />
                             ))}
@@ -296,11 +302,11 @@ export default function CityScreen() {
                           {t('routeExplain')}
                         </Txt>
                       </Row>
-                      <Txt variant="small" color={colors.primary} style={{ fontWeight: '700' }}>
+                      <Txt variant="small" color={colors.primaryInk} style={{ fontWeight: '600' }}>
                         {t('routeTotal', { km: formatDistance(routeKm, units) })} · {startLabel}
                       </Txt>
                     </Card>
-                    <Grid min={320} max={3} gap={10}>
+                    <Grid min={300} max={5} gap={12}>
                       {route.map((step, i) => (
                         <PlaceCard key={step.place.id} place={step.place} index={i} legKm={step.legKm} />
                       ))}
@@ -312,11 +318,7 @@ export default function CityScreen() {
                   <View style={{ gap: 12 }}>
                     <View
                       style={{
-                        borderRadius: 28,
-                        borderWidth: 2,
-                        borderColor: colors.border,
-                        borderBottomWidth: 4,
-                        borderBottomColor: colors.borderStrong,
+                        borderRadius: 20,
                         overflow: 'hidden',
                       }}
                     >
@@ -324,9 +326,9 @@ export default function CityScreen() {
                     </View>
                     <Row gap={12} style={{ flexWrap: 'wrap' }}>
                       <Legend color={colors.accent} label={t('legendNext')} ring />
-                      <Legend color="#005A62" label={t('legendStop')} />
+                      <Legend color={BRAND.ultra} label={t('legendStop')} />
                       <Legend color={colors.gem} label={t('gem')} />
-                      <Legend color="#C48000" label={t('must')} />
+                      <Legend color={BRAND.saffron} label={t('must')} />
                       <Legend color={colors.success} label={t('visited')} />
                     </Row>
                     <Txt variant="small" dim>
@@ -359,9 +361,9 @@ function Legend({ color, label, ring }: { color: string; label: string; ring?: b
           width: 14,
           height: 14,
           borderRadius: 7,
-          backgroundColor: ring ? '#005A62' : color,
+          backgroundColor: ring ? BRAND.ultra : color,
           borderWidth: ring ? 3 : 2,
-          borderColor: ring ? color : alpha('#FFFFFF', 0.9),
+          borderColor: ring ? color : '#FFFFFF',
         }}
       />
       <Txt variant="small" color={colors.textDim}>

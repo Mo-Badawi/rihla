@@ -7,7 +7,7 @@ import { useAuth } from '@/store/auth';
 import { useSettings } from '@/store/settings';
 import type { StringKey } from '@/i18n/strings';
 import { AppBar, Screen } from './Screen';
-import { Bouncy, Button, Card, Field, Icon, IconButton, Illustration, Row, Txt } from './ui';
+import { Airmail, Bouncy, Button, Card, Field, Icon, IconButton, Row, Stamp, Txt } from './ui';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -76,19 +76,30 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen
-        bar={<AppBar right={<IconButton name="close" size={40} accessibilityLabel="close" onPress={() => (router.canGoBack() ? router.back() : router.replace('/welcome'))} />} />}
+        bar={
+          <AppBar
+            right={
+              <IconButton name="close" size={40} accessibilityLabel="close" onPress={() => (router.canGoBack() ? router.back() : router.replace('/welcome'))} />
+            }
+          />
+        }
         contentStyle={{ maxWidth: 480, gap: 18 }}
       >
         <View style={{ alignItems: 'center', gap: 10 }}>
-          <Illustration emoji={isUp ? '🧳' : '👋'} size="lg" glaze={isUp ? 2 : 0} />
-          <Txt variant="display" center>{t(isUp ? 'signUpTitle' : 'signInTitle')}</Txt>
-          <Txt dim center>{t(isUp ? 'signUpSub' : 'signInSub')}</Txt>
+          <Stamp emoji={isUp ? '🧳' : '👋'} size="lg" tone={isUp ? 'accent' : 'primary'} />
+          <Txt variant="display" center>
+            {t(isUp ? 'signUpTitle' : 'signInTitle')}
+          </Txt>
+          <Txt dim center>
+            {t(isUp ? 'signUpSub' : 'signInSub')}
+          </Txt>
         </View>
 
-        <Card style={{ gap: 14, padding: 18 }}>
-          {isUp && (
-            <Field label={t('name')} value={name} onChangeText={setName} error={errors.name} icon="person-outline" autoComplete="name" />
-          )}
+        <Card style={{ gap: 16, padding: 24, paddingTop: 34, overflow: 'hidden' }}>
+          <View style={{ position: 'absolute', top: 0, left: 0, right: 0 }}>
+            <Airmail />
+          </View>
+          {isUp && <Field label={t('name')} value={name} onChangeText={setName} error={errors.name} icon="person-outline" autoComplete="name" />}
           <Field
             label={t('email')}
             value={email}
@@ -119,7 +130,7 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
               </Bouncy>
               {!isUp && (
                 <Bouncy onPress={forgot}>
-                  <Txt variant="small" color={colors.primary} style={{ fontWeight: '700' }}>
+                  <Txt variant="small" color={colors.primary} style={{ fontWeight: '600' }}>
                     {t('forgotPassword')}
                   </Txt>
                 </Bouncy>
@@ -128,27 +139,32 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
           </View>
 
           {!!errors.form && (
-            <Card flat style={{ borderColor: colors.danger, backgroundColor: colors.dangerBg, padding: 12 }}>
-              <Txt variant="small" color={colors.danger}>{errors.form}</Txt>
+            <Card tone="danger" style={{ padding: 12 }}>
+              <Txt variant="small" color={colors.danger}>
+                {errors.form}
+              </Txt>
             </Card>
           )}
           {!!info && (
-            <Card flat tone="success" style={{ padding: 12 }}>
-              <Txt variant="small" color={colors.success}>{info}</Txt>
+            <Card tone="success" style={{ padding: 12 }}>
+              <Txt variant="small" color={colors.success}>
+                {info}
+              </Txt>
             </Card>
           )}
 
           <Button title={t(isUp ? 'createAccount' : 'signIn')} size="lg" iconEnd="arrow-forward" onPress={submit} loading={loading} />
 
           <Row gap={6} style={{ justifyContent: 'center' }}>
-            <Txt dim variant="small">{t(isUp ? 'haveAccount' : 'noAccount')}</Txt>
+            <Txt dim variant="small">
+              {t(isUp ? 'haveAccount' : 'noAccount')}
+            </Txt>
             <Bouncy onPress={() => router.replace(isUp ? '/auth/sign-in' : '/auth/sign-up')}>
-              <Txt variant="small" color={colors.primary} style={{ fontWeight: '800' }}>
+              <Txt variant="small" color={colors.primary} style={{ fontWeight: '600' }}>
                 {t(isUp ? 'signIn' : 'createAccount')}
               </Txt>
             </Bouncy>
           </Row>
-
         </Card>
 
         {!onboarded && <Button title={t('continueGuest')} kind="ghost" icon="walk-outline" onPress={done} />}

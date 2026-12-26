@@ -17,7 +17,7 @@
     "android": {
       "package": "com.rihla.app",
       "adaptiveIcon": {
-        "backgroundColor": "#0F4C5C",
+        "backgroundColor": "#2036E8",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"

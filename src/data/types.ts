@@ -103,7 +103,8 @@ export interface City {
   tagline: L10n;
   emoji: string;
   /** Gradient used for the city's cover. */
-  colors: [string, string];
+  /** Ticket code, like an airport's: IST. */
+  code: string;
   center: { lat: number; lng: number };
   /** Empty list → the city is shown as "coming soon". */
   districts: District[];

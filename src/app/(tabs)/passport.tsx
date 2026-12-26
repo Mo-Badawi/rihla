@@ -1,23 +1,8 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { Screen } from '@/components/Screen';
-import { Grid } from '@/components/layout';
-import {
-  alpha,
-  Bouncy,
-  Card,
-  Icon,
-  IconBadge,
-  Illustration,
-  PageHeader,
-  Pill,
-  ProgressBar,
-  ProgressRing,
-  Row,
-  SectionTitle,
-  StatCard,
-  Txt,
-} from '@/components/ui';
+import { Split, Grid } from '@/components/layout';
+import { Airmail, Board, Bouncy, Card, IconBadge, PageHeader, Pill, ProgressBar, Row, SectionTitle, Stamp, Txt } from '@/components/ui';
 import { CATEGORY_ICON, CATEGORY_TONE } from '@/components/format';
 import { ISTANBUL_ASIAN_DISTRICTS, ISTANBUL_ASIAN_EXTRA } from '@/data/cities/istanbul';
 import { CITIES, PLACES } from '@/data/world';
@@ -143,192 +128,109 @@ export default function Passport() {
 
   return (
     <Screen>
-      <PageHeader emoji="📘" eyebrow={t('passport')} title={t('tabPassport')} />
+      <PageHeader title={t('passport')} />
 
-      <Grid min={150} max={6} gap={10}>
-        <StatCard value={visitedPlaces.length} label={t('placesVisited')} icon="checkmark-done" tone="success" />
-        <StatCard value={doneActivities.length} label={t('activitiesCount')} icon="flash" tone="accent" />
-        <StatCard value={gems} label={t('gemsFound')} icon="diamond" tone="gem" />
-        <StatCard value={citiesDone} label={t('citiesDone')} icon="trophy" tone="must" />
-        <StatCard value={km.toFixed(1)} label={t('kmExplored')} icon="footsteps" tone="cobalt" />
-        <StatCard value={`${unlocked}/${achievements.length}`} label={t('achievements')} icon="ribbon" tone="pink" />
-      </Grid>
+      <Board
+        items={[
+          { label: t('placesVisited'), value: visitedPlaces.length },
+          { label: t('activitiesCount'), value: doneActivities.length },
+          { label: t('gemsFound'), value: gems },
+          { label: t('kmExplored'), value: km.toFixed(1) },
+          { label: t('citiesDone'), value: citiesDone },
+          { label: t('achievements'), value: `${unlocked}/${achievements.length}` },
+        ]}
+      />
 
-      <Grid min={380} max={2} gap={18}>
-        {/* City stamps on a passport page */}
-        <View
-          style={{
-            flexGrow: 1,
-            borderRadius: 28,
-            borderWidth: 2,
-            borderColor: alpha(colors.mapInk, 0.25),
-            backgroundColor: colors.mapPaper,
-            padding: 16,
-            gap: 12,
-          }}
-        >
-          <View
-            pointerEvents="none"
-            style={{
-              position: 'absolute',
-              top: 8,
-              left: 8,
-              right: 8,
-              bottom: 8,
-              borderRadius: 22,
-              borderWidth: 2,
-              borderStyle: 'dashed',
-              borderColor: alpha(colors.mapInk, 0.22),
-            }}
-          />
-          <Txt variant="label" color={colors.mapInk} style={{ paddingHorizontal: 4 }}>
-            🛂 {t('passport')}
-          </Txt>
-          <Row gap={14} style={{ flexWrap: 'wrap', justifyContent: 'center' }}>
-            {cities.map((c) => {
-              const s = progress.cityStats(c);
-              const done = !!progress.completed[c.id];
-              return (
-                <Bouncy
-                  key={c.id}
-                  onPress={() => router.push(`/city/${c.id}`)}
-                  accessibilityLabel={l(c.name)}
-                  style={{ alignItems: 'center', gap: 6, padding: 4 }}
-                >
-                  <View
-                    style={{
-                      width: 112,
-                      height: 112,
-                      borderRadius: 56,
-                      borderWidth: 3,
-                      borderStyle: 'dashed',
-                      borderColor: done ? colors.accent : alpha(colors.mapInk, 0.45),
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      transform: [{ rotate: done ? '-10deg' : '-4deg' }],
-                    }}
-                  >
-                    <ProgressRing pct={s.pct} size={92} stroke={7} color={done ? colors.accent : colors.primary} track={alpha(colors.mapInk, 0.12)}>
-                      <Txt
-                        style={{
-                          fontSize: 34,
-                          lineHeight: 42,
-                          opacity: s.done ? 1 : 0.45,
-                        }}
-                      >
-                        {c.emoji}
-                      </Txt>
-                    </ProgressRing>
-                  </View>
-                  <Txt variant="h3" center color={colors.dark ? colors.text : '#3B2A14'}>
-                    {l(c.name)}
-                  </Txt>
-                  <Pill label={done ? `🏆 ${t('completed')}` : `${s.done}/${s.total}`} tone={done ? 'must' : 'muted'} style={{ alignSelf: 'center' }} />
-                </Bouncy>
-              );
-            })}
-          </Row>
-        </View>
-        <View style={{ gap: 14 }}>
-          <SectionTitle title={t('recent')} emoji="🕒" />
-          {visits.length === 0 ? (
-            <Card style={{ alignItems: 'center', gap: 8 }}>
-              <Illustration emoji="🗺️" size="lg" />
-              <Txt dim center>
-                {t('noVisits')}
-              </Txt>
-            </Card>
-          ) : (
-            <Card style={{ gap: 14 }}>
-              {visits
-                .slice(-8)
-                .reverse()
-                .map(([id, v]) => (
-                  <Bouncy key={id} onPress={() => router.push(`/place/${id}`)} accessibilityLabel={l(PLACES[id].name)}>
-                    <Row gap={12}>
-                      <IconBadge name={CATEGORY_ICON[PLACES[id].category]} tone={CATEGORY_TONE[PLACES[id].category]} size={40} />
-                      <Txt variant="h3" style={{ flex: 1 }} numberOfLines={1}>
-                        {l(PLACES[id].name)}
-                      </Txt>
-                      <Pill label={fmt(v.at)} />
-                    </Row>
+      <Split
+        sideFirst
+        sideWidth={440}
+        breakpoint={940}
+        gap={28}
+        side={
+          <Card style={{ padding: 0, overflow: 'hidden' }}>
+            <Airmail height={12} />
+            <View style={{ padding: 28, gap: 28, alignItems: 'center', minHeight: 300, justifyContent: 'center' }}>
+              {cities.map((c) => {
+                const s = progress.cityStats(c);
+                const done = !!progress.completed[c.id];
+                const ink = done ? colors.success : s.done ? colors.primary : colors.textDim;
+                return (
+                  <Bouncy key={c.id} onPress={() => router.push(`/city/${c.id}`)} accessibilityLabel={l(c.name)}>
+                    {/* An entry stamp: pale until the city is finished */}
+                    <View style={{ transform: [{ rotate: '-7deg' }], borderWidth: 4, borderColor: ink, borderRadius: 16, padding: 5 }}>
+                      <View style={{ borderWidth: 1.5, borderColor: ink, borderRadius: 9, paddingHorizontal: 30, paddingVertical: 14, alignItems: 'center' }}>
+                        <Txt variant="h2" color={ink} center>
+                          {l(c.name)}
+                        </Txt>
+                        <Txt variant="hero" color={ink} center style={{ fontSize: 68, lineHeight: 72 }}>
+                          {c.code}
+                        </Txt>
+                        <Txt variant="label" color={ink} center>
+                          {done ? t('completed') : `${s.done}/${s.total}`}
+                        </Txt>
+                      </View>
+                    </View>
                   </Bouncy>
-                ))}
-            </Card>
-          )}
-        </View>
-      </Grid>
-
-      <SectionTitle title={t('achievements')} emoji="🏅" right={<Pill label={`${unlocked}/${achievements.length}`} tone="must" />} />
-      <Grid min={170} max={5} gap={10}>
-        {achievements.map((a) => (
-          <Card
-            key={a.key}
-            style={{
-              flexGrow: 1,
-              alignItems: 'center',
-              gap: 8,
-              padding: 14,
-              backgroundColor: a.ok ? colors.surface : colors.surfaceAlt,
-            }}
-          >
-            <View
-              style={{
-                width: 64,
-                height: 64,
-                borderRadius: 20,
-                alignItems: 'center',
-                justifyContent: 'center',
-                backgroundColor: a.ok ? colors.mustBg : alpha(colors.textDim, 0.1),
-              }}
-            >
-              <Txt
-                style={{
-                  fontSize: 34,
-                  lineHeight: 42,
-                  opacity: a.ok ? 1 : 0.4,
-                }}
-                center
-              >
-                {a.emoji}
-              </Txt>
-              {!a.ok && (
-                <View
-                  style={{
-                    position: 'absolute',
-                    bottom: -4,
-                    right: -4,
-                    width: 24,
-                    height: 24,
-                    borderRadius: 12,
-                    backgroundColor: colors.surface,
-                    borderWidth: 1,
-                    borderColor: colors.border,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}
-                >
-                  <Icon name="lock-closed" size={12} color={colors.textDim} />
-                </View>
-              )}
+                );
+              })}
             </View>
+          </Card>
+        }
+        main={
+          <>
+            <SectionTitle title={t('recent')} />
+            {visits.length === 0 ? (
+              <Row gap={16}>
+                <Stamp emoji="🗺️" size="md" />
+                <Txt dim style={{ flex: 1 }}>
+                  {t('noVisits')}
+                </Txt>
+              </Row>
+            ) : (
+              <View>
+                {visits
+                  .slice(-6)
+                  .reverse()
+                  .map(([id, v], i) => (
+                    <Bouncy key={id} onPress={() => router.push(`/place/${id}`)} accessibilityLabel={l(PLACES[id].name)}>
+                      <Row gap={14} style={{ paddingVertical: 10, borderTopWidth: i ? 1 : 0, borderTopColor: colors.border }}>
+                        <IconBadge name={CATEGORY_ICON[PLACES[id].category]} tone={CATEGORY_TONE[PLACES[id].category]} size={40} />
+                        <Txt variant="h3" style={{ flex: 1 }} numberOfLines={1}>
+                          {l(PLACES[id].name)}
+                        </Txt>
+                        <Txt variant="small" dim>
+                          {fmt(v.at)}
+                        </Txt>
+                      </Row>
+                    </Bouncy>
+                  ))}
+              </View>
+            )}
+          </>
+        }
+      />
+
+      {/* The stamp album */}
+      <SectionTitle title={t('achievements')} right={<Pill label={`${unlocked}/${achievements.length}`} tone="primary" />} />
+      <Grid min={150} max={10} gap={20}>
+        {achievements.map((a) => (
+          <View key={a.key} style={{ alignItems: 'center', gap: 8 }}>
+            <Stamp emoji={a.emoji} size="lg" blank={!a.ok} />
             <Txt variant="h3" center>
               {t(a.key)}
             </Txt>
-            <Txt variant="tiny" center dim style={{ fontWeight: '500', fontSize: 12, lineHeight: 16 }}>
+            <Txt variant="small" center dim>
               {t(`${a.key}_d` as StringKey)}
             </Txt>
-            {a.ok ? (
-              <Pill label={`✓ ${t('completed')}`} tone="must" style={{ alignSelf: 'center' }} />
-            ) : (
-              <View style={{ alignSelf: 'stretch', gap: 4, marginTop: 'auto' }}>
-                <ProgressBar pct={a.cur / a.target} tone="gold" height={10} />
+            {!a.ok && (
+              <View style={{ alignSelf: 'stretch', gap: 4, marginTop: 'auto', paddingTop: 4 }}>
+                <ProgressBar pct={a.cur / a.target} height={12} />
                 <Txt variant="tiny" center dim>
                   {Math.min(a.cur, a.target)}/{a.target}
                 </Txt>
               </View>
             )}
-          </Card>
+          </View>
         ))}
       </Grid>
     </Screen>

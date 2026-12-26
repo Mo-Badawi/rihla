@@ -14,12 +14,12 @@ import {
   Cairo_800ExtraBold,
   Cairo_900Black,
 } from '@expo-google-fonts/cairo';
+import { BricolageGrotesque_700Bold, BricolageGrotesque_800ExtraBold } from '@expo-google-fonts/bricolage-grotesque';
 import type { TextStyle } from 'react-native';
 
 /**
- * Rubik for English and Turkish: slightly rounded corners (playful) on a
- * solid geometric build (strong). Cairo for Arabic: a modern Kufi-style face
- * with the same weight range, so both scripts feel equally bold.
+ * Headings and big numbers: Bricolage Grotesque, a poster face with character.
+ * Text: Rubik. Arabic: Cairo for everything.
  *
  * Each weight is its own font file, so the family is picked by weight instead
  * of relying on `fontWeight` (which would make the browser fake a bold).
@@ -37,6 +37,8 @@ export const FONT_FILES = {
   Cairo_700Bold,
   Cairo_800ExtraBold,
   Cairo_900Black,
+  BricolageGrotesque_700Bold,
+  BricolageGrotesque_800ExtraBold,
 };
 
 const FAMILY: Record<number, string> = {
@@ -63,8 +65,10 @@ function toWeight(w: TextStyle['fontWeight']): number {
 }
 
 /** The font family for a weight, in the script of the current language. */
-export function fontFor(weight: TextStyle['fontWeight'], arabic = false): string {
-  return (arabic ? ARABIC : FAMILY)[toWeight(weight)];
+export function fontFor(weight: TextStyle['fontWeight'], arabic = false, display = false): string {
+  const w = toWeight(weight);
+  if (display && !arabic) return w >= 800 ? 'BricolageGrotesque_800ExtraBold' : 'BricolageGrotesque_700Bold';
+  return (arabic ? ARABIC : FAMILY)[w];
 }
 
 /** CSS font stack for the map (a web view): the app font when present, then system fonts. */

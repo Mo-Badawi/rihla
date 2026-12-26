@@ -6,7 +6,7 @@ import { useProgress } from '@/store/progress';
 import { useSettings } from '@/store/settings';
 import { Button, Txt } from './ui';
 
-const CONFETTI_COLORS = ['#E8590C', '#00717A', '#40CED2', '#F0A818', '#B794F6', '#2452C4', '#16A34A'];
+const CONFETTI_COLORS = ['#C02B38', '#00717A', '#40CED2', '#F0A818', '#B8306D', '#2452C4', '#147643'];
 
 function makePieces(count: number, width: number) {
   return Array.from({ length: count }, (_, i) => ({
@@ -93,7 +93,7 @@ export function CelebrationOverlay() {
             { transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }], opacity: pop },
           ]}
         >
-          <View style={[styles.stamp, { borderColor: colors.accent, backgroundColor: colors.accentSoft }]}>
+          <View style={[styles.stamp, { borderColor: colors.accent, backgroundColor: colors.mustBg }]}>
             <Txt style={{ fontSize: 54, lineHeight: 64 }} center>
               {isCity ? city.emoji : district?.emoji}
             </Txt>
@@ -108,7 +108,8 @@ export function CelebrationOverlay() {
           )}
           <Button
             title={isCity ? t('nextAdventure') : t('awesome')}
-            kind="accent"
+            kind={isCity ? 'gold' : 'primary'}
+            size="lg"
             style={{ alignSelf: 'stretch', marginTop: 8 }}
             onPress={() => {
               dismissCelebration();

@@ -20,8 +20,8 @@ First stop: **Istanbul**, with **117 places in 12 districts** (71 of them hidden
 | 🪂 **Things to do** | 55 activities in 8 moods: action (skydiving, paragliding, zip lines, shooting range, karting…), water (diving, canoe, sailing, aquariums), nature & hiking, sports (traditional archery, climbing, skiing), family, workshops & food, calm and spiritual. Filters for kids, sunnah sports and in-city vs day trips. Halal-friendly: no bars, nightlife, gambling or mixed bathing. Bonus stamps that don't block finishing the city. |
 | 🗺️ **Map** | Interactive map with the whole route drawn on it: numbered stops, next stop highlighted, visited places in green, "you are here" dot, full-screen mode, *Show on map* from any place. Leaflet + OpenStreetMap tiles, no API key needed. Light & dark. Optional CARTO styles with a free key (see below). |
 | 🌍 **3 languages** | English, العربية (full right-to-left layout), Türkçe. Switch instantly, no restart. Defaults to the phone's language. |
-| 🎨 **Playful design** | Chunky rounded cards with a solid bottom edge, 3D buttons that press down, pill chips and a faint İznik star-tile backdrop. Nunito for Latin text and Baloo Bhaijaan 2 for Arabic. One shared UI kit (`src/components/ui.tsx`) so every screen looks the same. |
-| 🌓 **Themes** | System / Light / Dark (warm cream light theme, GitHub-style dark theme, teal + orange brand). |
+| 🎨 **Design** | Built on the Sarman design system ("a Turkish mosque"): İznik tile walls with soft glows, a çini tile band on every top bar, content on calm paper panels, glazed cards with a solid edge, tactile 3D buttons, an Istanbul skyline (sunset by day, moonlight by night) and a parchment **treasure map** of the city's districts. One typeface for all three languages: **Rubik**. One shared UI kit (`src/components/ui.tsx`). |
+| 🌓 **Themes** | System / Light / Dark (limestone light theme, GitHub-style dark theme; turquoise, cobalt, coral and gold). Quick toggle in the top bar. |
 | 🔊 **Interactive** | Original sound effects (check, uncheck, district done, city fanfare, journey start), haptics, bouncy buttons, confetti. |
 | 📘 **Passport** | Stats, city stamps, 10 achievements, recent check-ins, your own notes ("memories") per place. |
 | 👤 **Accounts** | Sign up / sign in / forgot password, **skippable**. Works offline today and is backend-ready (see below). |
@@ -69,7 +69,7 @@ src/
   store/                    settings, auth and progress state (persisted with AsyncStorage)
   i18n/strings.ts           all UI text in 3 languages
   components/               UI kit (Txt, Button, Card, Chip, Segmented, Toggle, TilePattern…), place card, celebration
-  theme/                    colors.ts (palette + tones), fonts.ts (Nunito / Baloo Bhaijaan 2)
+  theme/                    colors.ts (palette + tones), fonts.ts (Rubik)
 scripts/generate-sounds.js  synthesises the sound effects (no licensing issues)
 ```
 

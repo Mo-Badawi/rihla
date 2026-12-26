@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Alert, Platform, View } from 'react-native';
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { Screen } from '@/components/Screen';
-import { Button, Card, IconBadge, Row, SectionTitle, Segmented, Toggle, Txt, type IconName, type ToneName } from '@/components/ui';
+import { Button, Card, IconBadge, Illustration, PageHeader, Row, SectionTitle, Segmented, Toggle, Txt, type IconName, type ToneName } from '@/components/ui';
 import { CONFIG } from '@/config';
 import { useAuth } from '@/store/auth';
 import { useProgress } from '@/store/progress';
@@ -38,7 +38,7 @@ export default function Settings() {
 
   return (
     <Screen>
-      <Txt variant="display">⚙️ {t('tabSettings')}</Txt>
+      <PageHeader emoji="⚙️" title={t('tabSettings')} />
 
       {/* Account */}
       <SectionTitle title={t('account')} />
@@ -54,17 +54,17 @@ export default function Settings() {
                 <Txt variant="small" dim>{session.user.email}</Txt>
               </View>
             </Row>
-            <Button title={t('signOut')} kind="secondary" icon="log-out-outline" onPress={signOut} />
+            <Button title={t('signOut')} kind="ghost" icon="log-out-outline" onPress={signOut} />
           </>
         ) : (
           <>
             <Row gap={12}>
-              <IconBadge emoji="🎒" tone="accent" size={48} />
+              <Illustration emoji="🎒" size="md" glaze={2} />
               <Txt style={{ flex: 1 }} dim>{t('guest')}</Txt>
             </Row>
             <Row gap={10}>
               <Button title={t('createAccount')} style={{ flex: 1 }} onPress={() => router.push('/auth/sign-up')} />
-              <Button title={t('signIn')} kind="secondary" style={{ flex: 1 }} onPress={() => router.push('/auth/sign-in')} />
+              <Button title={t('signIn')} kind="ghost" style={{ flex: 1 }} onPress={() => router.push('/auth/sign-in')} />
             </Row>
           </>
         )}

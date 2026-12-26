@@ -5,7 +5,7 @@ import { useProgress } from '@/store/progress';
 import { useSettings } from '@/store/settings';
 import { ACTIVITY_EMOJI, CATEGORY_TONE } from './format';
 import { PlaceCard } from './PlaceCard';
-import { Card, Chip, Icon, IconBadge, ProgressBar, Row, SearchBox, Txt } from './ui';
+import { Card, Chip, Icon, Illustration, Pill, ProgressBar, Row, SearchBox, Txt } from './ui';
 
 type Extra = 'all' | 'todo' | 'done' | 'family' | 'sunnah' | 'nearby';
 
@@ -37,21 +37,21 @@ export function ActivitiesView({ city }: { city: City }) {
 
   return (
     <View style={{ gap: 14 }}>
-      <Card tone="accent" style={{ gap: 10 }}>
-        <Row gap={12}>
-          <IconBadge emoji="🪂" tone="accent" size={48} />
+      <Card style={{ gap: 12 }}>
+        <Row gap={14}>
+          <Illustration emoji="🪂" size="md" glaze={2} />
           <View style={{ flex: 1, gap: 2 }}>
             <Txt variant="h2">{t('tabActivities')}</Txt>
-            <Txt variant="small" color={colors.accent}>
+            <Txt variant="small" color={colors.accent} style={{ fontWeight: '700' }}>
               {t('activitiesDone', { done: stats.done, total: stats.total })}
             </Txt>
           </View>
         </Row>
-        <ProgressBar pct={stats.total ? stats.done / stats.total : 0} height={10} color={colors.accent} track={colors.surface} />
-        <Txt variant="small" dim style={{ fontWeight: '600' }}>{t('activitiesIntro')}</Txt>
-        <Row gap={6} style={{ backgroundColor: colors.successBg, borderRadius: 12, padding: 8 }}>
-          <Icon name="shield-checkmark" size={16} color={colors.success} />
-          <Txt variant="small" color={colors.success} style={{ flex: 1 }}>{t('halalNote')}</Txt>
+        <ProgressBar pct={stats.total ? stats.done / stats.total : 0} tone="gold" />
+        <Txt variant="small" dim>{t('activitiesIntro')}</Txt>
+        <Row gap={8} style={{ backgroundColor: colors.successBg, borderRadius: 14, padding: 10 }}>
+          <Icon name="shield-checkmark" size={18} color={colors.success} />
+          <Txt variant="small" color={colors.success} style={{ flex: 1, fontWeight: '600' }}>{t('halalNote')}</Txt>
         </Row>
       </Card>
 
@@ -61,17 +61,17 @@ export function ActivitiesView({ city }: { city: City }) {
       <Row gap={8} style={{ flexWrap: 'wrap' }}>
         <Chip label={t('all')} active={cat === 'all'} onPress={() => setCat('all')} />
         {ACTIVITY_CATEGORIES.map((c) => (
-          <Chip key={c} label={`${ACTIVITY_EMOJI[c]} ${t(`cat_${c}`)}`} active={cat === c} onPress={() => setCat(c)} />
+          <Chip key={c} emoji={ACTIVITY_EMOJI[c]} label={t(`cat_${c}`)} tone={CATEGORY_TONE[c]} active={cat === c} onPress={() => setCat(c)} />
         ))}
       </Row>
 
       {/* Extra filters */}
       <Row gap={8} style={{ flexWrap: 'wrap' }}>
         <Chip label={t('familyFriendly')} icon="people" active={extra === 'family'} onPress={() => setExtra(extra === 'family' ? 'all' : 'family')} />
-        <Chip label={t('sunnah')} icon="moon" tint={colors.success} active={extra === 'sunnah'} onPress={() => setExtra(extra === 'sunnah' ? 'all' : 'sunnah')} />
+        <Chip label={t('sunnah')} icon="moon" tone="success" active={extra === 'sunnah'} onPress={() => setExtra(extra === 'sunnah' ? 'all' : 'sunnah')} />
         <Chip label={t('inTheCity')} icon="business" active={extra === 'nearby'} onPress={() => setExtra(extra === 'nearby' ? 'all' : 'nearby')} />
         <Chip label={t('toVisit')} icon="ellipse-outline" active={extra === 'todo'} onPress={() => setExtra(extra === 'todo' ? 'all' : 'todo')} />
-        <Chip label={t('visited')} icon="checkmark-circle" tint={colors.success} active={extra === 'done'} onPress={() => setExtra(extra === 'done' ? 'all' : 'done')} />
+        <Chip label={t('visited')} icon="checkmark-circle" tone="success" active={extra === 'done'} onPress={() => setExtra(extra === 'done' ? 'all' : 'done')} />
       </Row>
 
       {groups.length === 0 && <Txt dim center style={{ paddingVertical: 24 }}>{t('noResults')}</Txt>}
@@ -81,15 +81,13 @@ export function ActivitiesView({ city }: { city: City }) {
         return (
           <View key={c} style={{ gap: 10 }}>
             <Row gap={12} style={{ paddingTop: 6 }}>
-              <IconBadge emoji={ACTIVITY_EMOJI[c]} tone={CATEGORY_TONE[c]} size={44} />
+              <Illustration emoji={ACTIVITY_EMOJI[c]} size="sm" />
               <View style={{ flex: 1, gap: 6 }}>
                 <Row style={{ justifyContent: 'space-between' }}>
                   <Txt variant="h3" style={{ flexShrink: 1 }}>{t(`cat_${c}`)}</Txt>
-                  <Txt variant="small" color={done === items.length ? colors.success : colors.textDim}>
-                    {done === items.length ? '✓ ' : ''}{done}/{items.length}
-                  </Txt>
+                  <Pill label={`${done === items.length ? '✓ ' : ''}${done}/${items.length}`} tone={done === items.length ? 'success' : 'muted'} />
                 </Row>
-                <ProgressBar pct={items.length ? done / items.length : 0} height={8} color={done === items.length ? colors.success : colors.accent} />
+                <ProgressBar pct={items.length ? done / items.length : 0} height={8} tone={done === items.length ? 'good' : 'gold'} />
               </View>
             </Row>
             {items.map((a) => (

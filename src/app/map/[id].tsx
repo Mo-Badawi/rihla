@@ -39,7 +39,7 @@ export default function MapScreen() {
             {city.emoji} {l(city.name)} · {stats.done}/{stats.total}
           </Txt>
           <View style={{ width: 90 }}>
-            <ProgressBar pct={stats.pct} height={6} color={colors.primary} />
+            <ProgressBar pct={stats.pct} height={7} />
           </View>
         </View>
         <IconButton onPress={locate} disabled={locating} accessibilityLabel={t('useMyLocation')}>

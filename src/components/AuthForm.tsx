@@ -6,8 +6,8 @@ import { AuthError } from '@/services/auth';
 import { useAuth } from '@/store/auth';
 import { useSettings } from '@/store/settings';
 import type { StringKey } from '@/i18n/strings';
-import { Screen } from './Screen';
-import { Bouncy, Button, Card, Field, Icon, IconBadge, IconButton, Row, Txt } from './ui';
+import { AppBar, Screen } from './Screen';
+import { Bouncy, Button, Card, Field, Icon, IconButton, Illustration, Row, Txt } from './ui';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -75,15 +75,14 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Screen edges={['top', 'bottom']} contentStyle={{ maxWidth: 480, gap: 18 }}>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <IconButton name="close" accessibilityLabel="close" onPress={() => (router.canGoBack() ? router.back() : router.replace('/welcome'))} />
-        </Row>
-
-        <View style={{ gap: 8 }}>
-          <IconBadge emoji={isUp ? '🧳' : '👋'} tone={isUp ? 'accent' : 'primary'} size={68} />
-          <Txt variant="display">{t(isUp ? 'signUpTitle' : 'signInTitle')}</Txt>
-          <Txt dim>{t(isUp ? 'signUpSub' : 'signInSub')}</Txt>
+      <Screen
+        bar={<AppBar right={<IconButton name="close" size={40} accessibilityLabel="close" onPress={() => (router.canGoBack() ? router.back() : router.replace('/welcome'))} />} />}
+        contentStyle={{ maxWidth: 480, gap: 18 }}
+      >
+        <View style={{ alignItems: 'center', gap: 10 }}>
+          <Illustration emoji={isUp ? '🧳' : '👋'} size="lg" glaze={isUp ? 2 : 0} />
+          <Txt variant="display" center>{t(isUp ? 'signUpTitle' : 'signInTitle')}</Txt>
+          <Txt dim center>{t(isUp ? 'signUpSub' : 'signInSub')}</Txt>
         </View>
 
         <Card style={{ gap: 14, padding: 18 }}>
@@ -139,7 +138,7 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
             </Card>
           )}
 
-          <Button title={t(isUp ? 'createAccount' : 'signIn')} onPress={submit} loading={loading} />
+          <Button title={t(isUp ? 'createAccount' : 'signIn')} size="lg" iconEnd="arrow-forward" onPress={submit} loading={loading} />
 
           <Row gap={6} style={{ justifyContent: 'center' }}>
             <Txt dim variant="small">{t(isUp ? 'haveAccount' : 'noAccount')}</Txt>
@@ -152,7 +151,7 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
 
         </Card>
 
-        {!onboarded && <Button title={t('continueGuest')} kind="secondary" icon="walk-outline" onPress={done} />}
+        {!onboarded && <Button title={t('continueGuest')} kind="ghost" icon="walk-outline" onPress={done} />}
 
         {CONFIG.AUTH_PROVIDER === 'local' && (
           <Row gap={8} style={{ opacity: 0.8 }}>

@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Linking, TextInput, View, type TextStyle } from 'react-native';
 import { CATEGORY_ICON, CATEGORY_TONE, formatMinutes, priceLabel } from '@/components/format';
-import { HeroHeader, Screen } from '@/components/Screen';
+import { AppBar, HeroCard, Screen } from '@/components/Screen';
 import {
   Bouncy,
   Button,
@@ -23,12 +23,14 @@ import { useSettings } from '@/store/settings';
 
 function Info({ icon, label, value, tone = 'primary' }: { icon: IconName; label: string; value: string; tone?: ToneName }) {
   return (
-    <Card style={{ flex: 1, padding: 12, gap: 8 }}>
-      <IconBadge name={icon} tone={tone} size={36} />
-      <View>
-        <Txt variant="tiny" dim>{label}</Txt>
-        <Txt variant="h3">{value}</Txt>
-      </View>
+    <Card style={{ flexBasis: '46%', flexGrow: 1, padding: 12 }}>
+      <Row gap={10}>
+        <IconBadge name={icon} tone={tone} size={40} />
+        <View style={{ flex: 1 }}>
+          <Txt variant="tiny" dim numberOfLines={1}>{label}</Txt>
+          <Txt variant="h3" numberOfLines={2}>{value}</Txt>
+        </View>
+      </Row>
     </Card>
   );
 }
@@ -110,35 +112,39 @@ export default function PlaceScreen() {
       year: 'numeric',
     });
 
-  const glass = 'rgba(255,255,255,0.2)';
+  const glass = 'rgba(255,255,255,0.22)';
+  const bar = <AppBar back={`/city/${city.id}`} title={district ? `${district.emoji} ${l(district.name)}` : l(city.name)} />;
   const header = (
-    <HeroHeader
-      colors={place.gem ? ['#4C1D95', '#7C3AED'] : city.colors}
-      fallback={`/city/${city.id}`}
-      watermark={<Icon name={CATEGORY_ICON[place.category]} size={190} color="#fff" />}
+    <HeroCard
+      colors={place.gem ? ['#4C1D95', '#7C3AED'] : place.must ? ['#8A5200', '#B87A00'] : city.colors}
+      watermark={<Icon name={CATEGORY_ICON[place.category]} size={180} color="#fff" />}
     >
       <Row gap={6} style={{ flexWrap: 'wrap' }}>
-        {place.gem && <Tag label={t('gem')} color="#4C1D95" bg="#EDE4FF" icon="diamond" />}
+        {place.gem && <Tag label={t('gem')} color="#4C1D95" bg="#EFE7FF" icon="diamond" />}
         {place.must && <Tag label={t('must')} color="#7D5000" bg="#FDF1CD" icon="star" />}
-        {place.sunnah && <Tag label={t('sunnah')} color="#065F46" bg="#D1FAE5" icon="moon" />}
+        {place.sunnah && <Tag label={t('sunnah')} color="#0A5C32" bg="#DAF5E4" icon="moon" />}
         {place.family && <Tag label={t('familyFriendly')} color="#fff" bg={glass} icon="people" />}
         {place.dayTrip && <Tag label={t('dayTrip')} color="#fff" bg={glass} icon="car" />}
         <Tag label={t(`cat_${place.category}`)} color="#fff" bg={glass} icon={CATEGORY_ICON[place.category]} />
       </Row>
-      <Txt variant="display" color="#fff">{l(place.name)}</Txt>
-      <Txt variant="small" color="rgba(255,255,255,0.9)">
-        {district ? `${district.emoji} ${l(district.name)}` : place.area ? `📍 ${l(place.area)}` : ''} · {l(city.name)}
+      <Txt variant="display" color="#fff" style={{ fontSize: 32, lineHeight: 38 }}>{l(place.name)}</Txt>
+      <Txt variant="small" color="rgba(255,255,255,0.92)" style={{ fontWeight: '600' }}>
+        {place.area ? `📍 ${l(place.area)} · ` : district ? `${district.emoji} ${l(district.name)} · ` : ''}
+        {l(city.name)}
       </Txt>
-    </HeroHeader>
+    </HeroCard>
   );
 
   return (
-    <Screen header={header} edges={['bottom']}>
+    <Screen bar={bar}>
+      {header}
       {/* The big check-in */}
       {visit ? (
         <Card tone="success" style={{ gap: 10 }}>
           <Row gap={12}>
-            <IconBadge name="checkmark" tone="success" size={44} />
+            <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.success, borderBottomWidth: 3, borderBottomColor: colors.successInk, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="checkmark" size={24} color={colors.dark ? colors.bg : '#FFFFFF'} />
+            </View>
             <Txt variant="h3" style={{ flex: 1 }} color={colors.success}>
               {t('visitedOn', { date: dateFmt(visit.at) })}
             </Txt>
@@ -148,23 +154,16 @@ export default function PlaceScreen() {
           </Row>
         </Card>
       ) : (
-        <Button title={activity ? t('markDone') : t('markVisited')} icon="checkmark-circle" kind="accent" onPress={() => progress.toggleVisit(place.id)} />
+        <Button title={activity ? t('markDone') : t('markVisited')} icon="checkmark-circle" kind="success" size="lg" onPress={() => progress.toggleVisit(place.id)} />
       )}
 
-      <Row gap={10}>
+      <Row gap={10} style={{ flexWrap: 'wrap' }}>
         <Info icon="time" label={t('duration')} value={formatMinutes(place.minutes, t)} tone="cobalt" />
-        {place.paid !== undefined && (
-          <Info icon="ticket" label={t('entry')} value={place.paid ? t('ticket') : t('free')} tone="must" />
-        )}
+        {place.paid !== undefined && <Info icon="ticket" label={t('entry')} value={place.paid ? t('ticket') : t('free')} tone="must" />}
         {place.price !== undefined && <Info icon="cash" label={t('cost')} value={priceLabel(place.price, t('free'))} tone="must" />}
+        {place.season && <Info icon="calendar" label={t('season')} value={l(place.season)} tone="success" />}
+        {place.book && <Info icon="call" label={t('bookAhead')} value="✓" tone="accent" />}
       </Row>
-
-      {(place.season || place.book) && (
-        <Row gap={10}>
-          {place.season && <Info icon="calendar" label={t('season')} value={l(place.season)} tone="success" />}
-          {place.book && <Info icon="call" label={t('bookAhead')} value="✓" tone="accent" />}
-        </Row>
-      )}
 
       <Card style={{ gap: 8 }}>
         <Row gap={8}>
@@ -187,7 +186,7 @@ export default function PlaceScreen() {
           <Button
             title={t('showOnMap')}
             icon="location"
-            kind="secondary"
+            kind="ghost"
             style={{ flex: 1 }}
             onPress={() => router.push(`/map/${city.id}?focus=${place.id}`)}
           />

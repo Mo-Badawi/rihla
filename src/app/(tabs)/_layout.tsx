@@ -1,59 +1,88 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router/js-tabs';
-import { View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { alpha, RIM, useFont, type IconName } from '@/components/ui';
+import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
+import { Pressable, View } from 'react-native';
+import { alpha, Row, Txt, type IconName } from '@/components/ui';
+import { playSound, vibrate } from '@/services/feedback';
 import { useSettings } from '@/store/settings';
 
-function TabIcon({ name, focused, color }: { name: IconName; focused: boolean; color: string }) {
-  const { colors, isDark } = useSettings();
+const ICONS: Record<string, [IconName, IconName]> = {
+  journey: ['compass', 'compass-outline'],
+  passport: ['ribbon', 'ribbon-outline'],
+  settings: ['settings', 'settings-outline'],
+};
+
+/**
+ * Bottom bar in the Sarman style: every tab the same size; the active one is
+ * a brand-soft tile with a gold underline. The row follows the reading
+ * direction, so in Arabic the first tab sits on the right.
+ */
+function TabBar({ state, descriptors, navigateToTab, insets }: BottomTabBarProps) {
+  const s = useSettings();
+  const { colors } = s;
   return (
     <View
       style={{
-        width: 54,
-        height: 32,
-        borderRadius: 12,
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: focused ? alpha(colors.primary, isDark ? 0.18 : 0.12) : 'transparent',
-        borderWidth: RIM,
-        borderColor: focused ? alpha(colors.primary, 0.4) : 'transparent',
+        backgroundColor: alpha(colors.surface, 0.97),
+        borderTopWidth: 1,
+        borderTopColor: colors.border,
+        paddingHorizontal: 8,
+        paddingTop: 6,
+        paddingBottom: Math.max(6, insets.bottom),
       }}
     >
-      <Ionicons name={name} size={20} color={color} />
+      <Row gap={4} style={{ width: '100%', maxWidth: 560, alignSelf: 'center' }}>
+        {state.routes.map((route, i) => {
+          const active = state.index === i;
+          const { options } = descriptors[route.key];
+          const label = typeof options.title === 'string' ? options.title : route.name;
+          const [on, off] = ICONS[route.name] ?? ['ellipse', 'ellipse-outline'];
+          const color = active ? colors.primary : colors.textDim;
+          return (
+            <Pressable
+              key={route.key}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: active }}
+              accessibilityLabel={label}
+              onPress={() => {
+                if (!active) {
+                  playSound('tap', s.sound);
+                  vibrate('tap', s.haptics);
+                }
+                navigateToTab(route.key);
+              }}
+              style={({ pressed }) => ({
+                flex: 1,
+                minHeight: 56,
+                borderRadius: 14,
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 3,
+                paddingVertical: 6,
+                backgroundColor: active ? colors.primarySoft : pressed ? colors.surfaceAlt : 'transparent',
+                borderBottomWidth: 2,
+                borderBottomColor: active ? alpha(colors.must, 0.7) : 'transparent',
+                transform: [{ scale: pressed ? 0.95 : 1 }],
+              })}
+            >
+              <Ionicons name={active ? on : off} size={22} color={color} />
+              <Txt variant="tiny" center color={color} numberOfLines={1} style={{ fontSize: 12, fontWeight: active ? '700' : '600' }}>
+                {label}
+              </Txt>
+            </Pressable>
+          );
+        })}
+      </Row>
     </View>
   );
 }
 
 export default function TabsLayout() {
-  const { t, colors } = useSettings();
-  const insets = useSafeAreaInsets();
-  const font = useFont('800');
-  const icon = (on: IconName, off: IconName) =>
-    function TabBarIcon({ color, focused }: { color: unknown; focused: boolean }) {
-      return <TabIcon name={focused ? on : off} focused={focused} color={color as string} />;
-    };
+  const { t } = useSettings();
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textDim,
-        tabBarStyle: {
-          backgroundColor: colors.surface,
-          borderTopColor: colors.border,
-          borderTopWidth: RIM,
-          height: 74 + insets.bottom,
-          paddingTop: 8,
-          paddingBottom: insets.bottom + 6,
-        },
-        tabBarLabelStyle: { ...font, fontSize: 11, lineHeight: 16, marginTop: 3 },
-        sceneStyle: { backgroundColor: colors.bg },
-      }}
-    >
-      <Tabs.Screen name="journey" options={{ title: t('tabJourney'), tabBarIcon: icon('compass', 'compass-outline') }} />
-      <Tabs.Screen name="passport" options={{ title: t('tabPassport'), tabBarIcon: icon('ribbon', 'ribbon-outline') }} />
-      <Tabs.Screen name="settings" options={{ title: t('tabSettings'), tabBarIcon: icon('settings', 'settings-outline') }} />
+    <Tabs tabBar={(props) => <TabBar {...props} />} screenOptions={{ headerShown: false }}>
+      <Tabs.Screen name="journey" options={{ title: t('tabJourney') }} />
+      <Tabs.Screen name="passport" options={{ title: t('tabPassport') }} />
+      <Tabs.Screen name="settings" options={{ title: t('tabSettings') }} />
     </Tabs>
   );
 }

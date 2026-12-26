@@ -82,28 +82,31 @@ const esc = (s: string) =>
 const CSS = `
 html, body { margin: 0; padding: 0; height: 100%; background: transparent; }
 .rm-wrap { position: relative; width: 100%; overflow: hidden; }
-.rm-wrap .leaflet-container { width: 100%; height: 100%; font: 14px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif; }
+.rm-wrap .leaflet-container { width: 100%; height: 100%; font: 14px/1.4 "Nunito_700Bold", "BalooBhaijaan2_600SemiBold", system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Arabic", sans-serif; }
 .rm-pin { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  color: #fff; font-weight: 800; font-size: 12px; border: 2.5px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.35); box-sizing: border-box; }
-.rm-normal { background: #0F4C5C; }
+  color: #fff; font-weight: 900; font-size: 12px; border: 2.5px solid #fff; box-shadow: 0 3px 0 rgba(0,0,0,.28); box-sizing: border-box; }
+.rm-normal { background: #005A62; }
 .rm-must { background: #D97706; }
 .rm-gem { background: #7C3AED; }
-.rm-done { background: #0E9F6E; width: 22px; height: 22px; font-size: 12px; opacity: .9; }
-.rm-next { transform: scale(1.25); box-shadow: 0 0 0 5px rgba(227,100,20,.35), 0 2px 6px rgba(0,0,0,.35); }
+.rm-done { background: #16A34A; width: 22px; height: 22px; font-size: 12px; opacity: .9; }
+.rm-next { transform: scale(1.25); box-shadow: 0 0 0 5px rgba(232,89,12,.4), 0 3px 0 rgba(0,0,0,.28); }
 .rm-you { width: 18px; height: 18px; border-radius: 50%; background: #2563EB; border: 3px solid #fff;
   box-shadow: 0 0 0 6px rgba(37,99,235,.25); box-sizing: border-box; }
 .rm-flag { font-size: 22px; line-height: 22px; text-shadow: 0 1px 3px rgba(0,0,0,.4); }
 .rm-pop { min-width: 160px; }
-.rm-pop b { display: block; font-size: 15px; margin-bottom: 2px; }
+.rm-wrap .leaflet-popup-content-wrapper { border-radius: 18px; border: 2px solid #E6DECF; box-shadow: 0 4px 0 #D6CBB6; }
+.rm-pop b { display: block; font-size: 15px; margin-bottom: 2px; font-family: "Nunito_900Black", "BalooBhaijaan2_800ExtraBold", inherit; font-weight: 900; }
 .rm-pop small { color: #6B7280; }
-.rm-pop button { margin-top: 8px; width: 100%; border: 0; border-radius: 10px; padding: 8px 10px;
-  background: #E36414; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; }
+.rm-pop button { margin-top: 10px; width: 100%; border: 0; border-radius: 14px; padding: 9px 10px; font-family: inherit;
+  background: #E8590C; color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; box-shadow: 0 4px 0 #A63F06; }
+.rm-pop button:active { transform: translateY(4px); box-shadow: none; }
 .rm-filter .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6); }
-.rm-dark .leaflet-popup-content-wrapper, .rm-dark .leaflet-popup-tip { background: #141C26; color: #EEF2F6; }
+.rm-dark .leaflet-popup-content-wrapper, .rm-dark .leaflet-popup-tip { background: #0D1117; color: #E6EDF3; }
+.rm-dark .leaflet-popup-content-wrapper { border-color: #30363D; box-shadow: 0 4px 0 #000; }
 .rm-dark .rm-pop small { color: #93A1B2; }
-.rm-dark .leaflet-control-zoom a { background: #141C26; color: #EEF2F6; border-color: #263241; }
-.rm-dark .leaflet-control-attribution { background: rgba(20,28,38,.8); color: #93A1B2; }
-.rm-dark .leaflet-control-attribution a { color: #3FB8C9; }
+.rm-dark .leaflet-control-zoom a { background: #0D1117; color: #E6EDF3; border-color: #30363D; }
+.rm-dark .leaflet-control-attribution { background: rgba(13,17,23,.8); color: #9198A1; }
+.rm-dark .leaflet-control-attribution a { color: #40CED2; }
 `;
 
 export default function RouteMap(props: Props) {
@@ -194,7 +197,7 @@ export default function RouteMap(props: Props) {
     if (route.length > 1) {
       const latlngs = route.map(([a, b]) => [a, b] as L.LatLngTuple);
       L.polyline(latlngs, { color: dark ? '#0B1118' : '#ffffff', weight: 7, opacity: 0.7 }).addTo(g);
-      L.polyline(latlngs, { color: '#E36414', weight: 4, opacity: 0.95, dashArray: '8 8', lineCap: 'round' }).addTo(g);
+      L.polyline(latlngs, { color: '#E8590C', weight: 4, opacity: 0.95, dashArray: '8 8', lineCap: 'round' }).addTo(g);
     }
 
     // Visited first so the route stops are drawn on top.

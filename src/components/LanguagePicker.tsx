@@ -9,7 +9,7 @@ export function LanguagePicker({ onDark }: { onDark?: boolean }) {
     <Row gap={8}>
       {LANGUAGES.map((L) => {
         const active = L.code === lang;
-        const fg = onDark ? '#fff' : colors.text;
+        const fg = onDark ? '#fff' : active ? colors.primary : colors.text;
         return (
           <Bouncy
             key={L.code}
@@ -17,16 +17,17 @@ export function LanguagePicker({ onDark }: { onDark?: boolean }) {
             style={{
               flex: 1,
               paddingVertical: 10,
-              borderRadius: 14,
-              borderWidth: 1.5,
+              borderRadius: 16,
+              borderWidth: 2,
+              borderBottomWidth: active ? 4 : 2,
               alignItems: 'center',
               gap: 2,
-              borderColor: active ? (onDark ? '#fff' : colors.primary) : onDark ? 'rgba(255,255,255,0.25)' : colors.border,
-              backgroundColor: active ? (onDark ? 'rgba(255,255,255,0.18)' : colors.surface) : 'transparent',
+              borderColor: active ? (onDark ? '#fff' : colors.primary) : onDark ? 'rgba(255,255,255,0.3)' : colors.border,
+              backgroundColor: active ? (onDark ? 'rgba(255,255,255,0.22)' : colors.primarySoft) : onDark ? 'transparent' : colors.surface,
             }}
           >
             <View>
-              <Txt center color={fg} style={{ fontWeight: '800', fontSize: 15 }}>
+              <Txt center variant="h3" color={fg}>
                 {L.badge}
               </Txt>
               <Txt center variant="small" color={fg} style={{ opacity: 0.85 }}>

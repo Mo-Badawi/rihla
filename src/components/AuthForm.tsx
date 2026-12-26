@@ -7,7 +7,7 @@ import { useAuth } from '@/store/auth';
 import { useSettings } from '@/store/settings';
 import type { StringKey } from '@/i18n/strings';
 import { Screen } from './Screen';
-import { Bouncy, Button, Card, Field, Icon, Row, Txt } from './ui';
+import { Bouncy, Button, Card, Field, Icon, IconBadge, IconButton, Row, Txt } from './ui';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -77,18 +77,16 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
     <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Screen edges={['top', 'bottom']} contentStyle={{ maxWidth: 480, gap: 18 }}>
         <Row style={{ justifyContent: 'space-between' }}>
-          <Bouncy onPress={() => (router.canGoBack() ? router.back() : router.replace('/welcome'))} style={{ padding: 6 }}>
-            <Icon name="close" size={26} />
-          </Bouncy>
+          <IconButton name="close" accessibilityLabel="close" onPress={() => (router.canGoBack() ? router.back() : router.replace('/welcome'))} />
         </Row>
 
-        <View style={{ gap: 6 }}>
-          <Txt style={{ fontSize: 44, lineHeight: 52 }}>{isUp ? '🧳' : '👋'}</Txt>
+        <View style={{ gap: 8 }}>
+          <IconBadge emoji={isUp ? '🧳' : '👋'} tone={isUp ? 'accent' : 'primary'} size={68} />
           <Txt variant="display">{t(isUp ? 'signUpTitle' : 'signInTitle')}</Txt>
           <Txt dim>{t(isUp ? 'signUpSub' : 'signInSub')}</Txt>
         </View>
 
-        <View style={{ gap: 14 }}>
+        <Card style={{ gap: 14, padding: 18 }}>
           {isUp && (
             <Field label={t('name')} value={name} onChangeText={setName} error={errors.name} icon="person-outline" autoComplete="name" />
           )}
@@ -131,12 +129,12 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
           </View>
 
           {!!errors.form && (
-            <Card style={{ borderColor: colors.danger, padding: 12 }}>
+            <Card flat style={{ borderColor: colors.danger, backgroundColor: colors.dangerBg, padding: 12 }}>
               <Txt variant="small" color={colors.danger}>{errors.form}</Txt>
             </Card>
           )}
           {!!info && (
-            <Card style={{ borderColor: colors.success, padding: 12 }}>
+            <Card flat tone="success" style={{ padding: 12 }}>
               <Txt variant="small" color={colors.success}>{info}</Txt>
             </Card>
           )}
@@ -152,8 +150,9 @@ export function AuthForm({ mode }: { mode: 'signIn' | 'signUp' }) {
             </Bouncy>
           </Row>
 
-          {!onboarded && <Button title={t('continueGuest')} kind="ghost" icon="walk-outline" onPress={done} />}
-        </View>
+        </Card>
+
+        {!onboarded && <Button title={t('continueGuest')} kind="secondary" icon="walk-outline" onPress={done} />}
 
         {CONFIG.AUTH_PROVIDER === 'local' && (
           <Row gap={8} style={{ opacity: 0.8 }}>

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LanguagePicker } from '@/components/LanguagePicker';
-import { Button, Txt } from '@/components/ui';
+import { Button, TilePattern, Txt } from '@/components/ui';
 import { useSettings } from '@/store/settings';
 
 const ORBIT = ['🕌', '🗼', '⛵', '🏝️', '🌅', '🎨'];
@@ -62,7 +62,8 @@ export default function Welcome() {
   };
 
   return (
-    <LinearGradient colors={['#0B3A47', '#0F4C5C', '#C2571A']} locations={[0, 0.55, 1]} style={{ flex: 1 }}>
+    <LinearGradient colors={['#003F45', '#00717A', '#E8590C']} locations={[0, 0.55, 1]} style={{ flex: 1 }}>
+      <TilePattern color="#FFFFFF" opacity={0.5} gold="#FFD27A" />
       <View
         style={{
           flex: 1,
@@ -85,7 +86,7 @@ export default function Welcome() {
 
         <View style={{ alignItems: 'center', gap: 10 }}>
           <Globe />
-          <Txt center color="#fff" style={{ fontSize: 44, fontWeight: '900', letterSpacing: 1, lineHeight: 54 }}>
+          <Txt variant="hero" center color="#fff" style={{ fontSize: 46, lineHeight: 54 }}>
             رحلة · Rihla
           </Txt>
           <Txt variant="title" center color="#fff">
@@ -98,15 +99,8 @@ export default function Welcome() {
 
         <View style={{ gap: 10 }}>
           <Button title={t('createAccount')} kind="accent" icon="person-add" onPress={() => router.push('/auth/sign-up')} />
-          <Button
-            title={t('signIn')}
-            kind="secondary"
-            icon="log-in-outline"
-            color="#fff"
-            style={{ backgroundColor: 'rgba(255,255,255,0.16)' }}
-            onPress={() => router.push('/auth/sign-in')}
-          />
-          <Button title={t('skip')} kind="ghost" color="#fff" icon="arrow-forward" onPress={finish} />
+          <Button title={t('signIn')} kind="glass" icon="log-in-outline" onPress={() => router.push('/auth/sign-in')} />
+          <Button title={t('skip')} kind="ghost" color="#fff" iconEnd="arrow-forward" onPress={finish} />
           <Txt variant="small" center color="rgba(255,255,255,0.7)">
             {t('skipNote')}
           </Txt>

@@ -1,17 +1,17 @@
 import { useMemo, useState } from 'react';
-import { TextInput, View, type TextStyle } from 'react-native';
+import { View } from 'react-native';
 import { ACTIVITY_CATEGORIES, type ActivityCategory, type City } from '@/data/types';
 import { useProgress } from '@/store/progress';
 import { useSettings } from '@/store/settings';
-import { ACTIVITY_EMOJI, CATEGORY_ICON } from './format';
+import { ACTIVITY_EMOJI, CATEGORY_TONE } from './format';
 import { PlaceCard } from './PlaceCard';
-import { Bouncy, Card, Chip, Icon, ProgressBar, Row, Txt } from './ui';
+import { Card, Chip, Icon, IconBadge, ProgressBar, Row, SearchBox, Txt } from './ui';
 
 type Extra = 'all' | 'todo' | 'done' | 'family' | 'sunnah' | 'nearby';
 
 /** The "Things to do" tab of a city: activities grouped by mood. */
 export function ActivitiesView({ city }: { city: City }) {
-  const { t, colors, flip } = useSettings();
+  const { t, colors } = useSettings();
   const progress = useProgress();
   const [cat, setCat] = useState<ActivityCategory | 'all'>('all');
   const [extra, setExtra] = useState<Extra>('all');
@@ -37,40 +37,25 @@ export function ActivitiesView({ city }: { city: City }) {
 
   return (
     <View style={{ gap: 14 }}>
-      <Card style={{ gap: 10 }}>
-        <Row style={{ justifyContent: 'space-between' }}>
-          <Row gap={6}>
-            <Icon name="flash" size={18} color={colors.accent} />
-            <Txt variant="label" color={colors.accent}>{t('tabActivities')}</Txt>
-          </Row>
-          <Txt variant="small" style={{ fontWeight: '800' }}>
-            {t('activitiesDone', { done: stats.done, total: stats.total })}
-          </Txt>
+      <Card tone="accent" style={{ gap: 10 }}>
+        <Row gap={12}>
+          <IconBadge emoji="🪂" tone="accent" size={48} />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Txt variant="h2">{t('tabActivities')}</Txt>
+            <Txt variant="small" color={colors.accent}>
+              {t('activitiesDone', { done: stats.done, total: stats.total })}
+            </Txt>
+          </View>
         </Row>
-        <ProgressBar pct={stats.total ? stats.done / stats.total : 0} height={6} color={colors.accent} />
-        <Txt variant="small" dim>{t('activitiesIntro')}</Txt>
-        <Row gap={6}>
-          <Icon name="checkmark-circle" size={14} color={colors.success} />
-          <Txt variant="small" color={colors.success} style={{ flex: 1, fontWeight: '700' }}>{t('halalNote')}</Txt>
+        <ProgressBar pct={stats.total ? stats.done / stats.total : 0} height={10} color={colors.accent} track={colors.surface} />
+        <Txt variant="small" dim style={{ fontWeight: '600' }}>{t('activitiesIntro')}</Txt>
+        <Row gap={6} style={{ backgroundColor: colors.successBg, borderRadius: 12, padding: 8 }}>
+          <Icon name="shield-checkmark" size={16} color={colors.success} />
+          <Txt variant="small" color={colors.success} style={{ flex: 1 }}>{t('halalNote')}</Txt>
         </Row>
       </Card>
 
-      {/* Search */}
-      <Row style={{ backgroundColor: colors.surface, borderColor: colors.border, borderWidth: 1, borderRadius: 14, paddingHorizontal: 12 }}>
-        <Icon name="search" size={18} color={colors.textDim} />
-        <TextInput
-          value={query}
-          onChangeText={setQuery}
-          placeholder={t('search')}
-          placeholderTextColor={colors.textDim}
-          style={{ flex: 1, paddingVertical: 12, color: colors.text, fontSize: 15, textAlign: flip ? 'right' : 'left', outlineStyle: 'none' } as unknown as TextStyle}
-        />
-        {!!query && (
-          <Bouncy onPress={() => setQuery('')}>
-            <Icon name="close-circle" size={18} color={colors.textDim} />
-          </Bouncy>
-        )}
-      </Row>
+      <SearchBox value={query} onChangeText={setQuery} placeholder={t('search')} />
 
       {/* Mood */}
       <Row gap={8} style={{ flexWrap: 'wrap' }}>
@@ -95,15 +80,17 @@ export function ActivitiesView({ city }: { city: City }) {
         const done = items.filter((a) => progress.visits[a.id]).length;
         return (
           <View key={c} style={{ gap: 10 }}>
-            <Row gap={10}>
-              <Txt style={{ fontSize: 24, lineHeight: 30 }}>{ACTIVITY_EMOJI[c]}</Txt>
-              <Txt variant="h2" style={{ flex: 1, fontSize: 17 }}>{t(`cat_${c}`)}</Txt>
-              <Row gap={4}>
-                <Icon name={CATEGORY_ICON[c]} size={14} color={colors.textDim} />
-                <Txt variant="small" color={done === items.length ? colors.success : colors.textDim} style={{ fontWeight: '700' }}>
-                  {done}/{items.length}
-                </Txt>
-              </Row>
+            <Row gap={12} style={{ paddingTop: 6 }}>
+              <IconBadge emoji={ACTIVITY_EMOJI[c]} tone={CATEGORY_TONE[c]} size={44} />
+              <View style={{ flex: 1, gap: 6 }}>
+                <Row style={{ justifyContent: 'space-between' }}>
+                  <Txt variant="h3" style={{ flexShrink: 1 }}>{t(`cat_${c}`)}</Txt>
+                  <Txt variant="small" color={done === items.length ? colors.success : colors.textDim}>
+                    {done === items.length ? '✓ ' : ''}{done}/{items.length}
+                  </Txt>
+                </Row>
+                <ProgressBar pct={items.length ? done / items.length : 0} height={8} color={done === items.length ? colors.success : colors.accent} />
+              </View>
             </Row>
             {items.map((a) => (
               <PlaceCard key={a.id} place={a} />

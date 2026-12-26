@@ -6,7 +6,7 @@ import { useProgress } from '@/store/progress';
 import { useSettings } from '@/store/settings';
 import { Button, Txt } from './ui';
 
-const CONFETTI_COLORS = ['#E36414', '#0F4C5C', '#3FB8C9', '#F6B04A', '#B794F6', '#E63946', '#34D399'];
+const CONFETTI_COLORS = ['#E8590C', '#00717A', '#40CED2', '#F0A818', '#B794F6', '#2452C4', '#16A34A'];
 
 function makePieces(count: number, width: number) {
   return Array.from({ length: count }, (_, i) => ({
@@ -89,11 +89,11 @@ export function CelebrationOverlay() {
         <Animated.View
           style={[
             styles.card,
-            { backgroundColor: colors.surface },
+            { backgroundColor: colors.surface, borderColor: colors.border, borderBottomColor: colors.borderStrong },
             { transform: [{ scale: pop.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }], opacity: pop },
           ]}
         >
-          <View style={[styles.stamp, { borderColor: colors.accent }]}>
+          <View style={[styles.stamp, { borderColor: colors.accent, backgroundColor: colors.accentSoft }]}>
             <Txt style={{ fontSize: 54, lineHeight: 64 }} center>
               {isCity ? city.emoji : district?.emoji}
             </Txt>
@@ -123,7 +123,7 @@ export function CelebrationOverlay() {
 
 const styles = StyleSheet.create({
   backdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24 },
-  card: { width: '100%', maxWidth: 380, borderRadius: 28, padding: 28, gap: 12, alignItems: 'center' },
+  card: { width: '100%', maxWidth: 380, borderRadius: 28, padding: 28, gap: 12, alignItems: 'center', borderWidth: 2, borderBottomWidth: 6 },
   stamp: {
     width: 120,
     height: 120,

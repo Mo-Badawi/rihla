@@ -2,11 +2,39 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { Screen } from '@/components/Screen';
-import { Bouncy, Button, Card, Icon, ProgressBar, ProgressRing, Row, Txt } from '@/components/ui';
-import { CITIES, COUNTRIES } from '@/data/world';
+import {
+  alpha,
+  Bouncy,
+  Button,
+  Card,
+  EDGE,
+  Icon,
+  IconBadge,
+  IconButton,
+  ProgressBar,
+  ProgressRing,
+  RADIUS,
+  Row,
+  SectionTitle,
+  TilePattern,
+  Txt,
+  type IconName,
+  type ToneName,
+} from '@/components/ui';
+import { CITIES, COUNTRIES, PLACES } from '@/data/world';
 import { useAuth } from '@/store/auth';
 import { useProgress } from '@/store/progress';
 import { useSettings } from '@/store/settings';
+
+function MiniStat({ value, label, icon, tone }: { value: number | string; label: string; icon: IconName; tone: ToneName }) {
+  return (
+    <Card style={{ flex: 1, padding: 12, gap: 6, alignItems: 'center' }}>
+      <IconBadge name={icon} tone={tone} size={36} />
+      <Txt variant="title" center style={{ fontSize: 22, lineHeight: 26 }}>{value}</Txt>
+      <Txt variant="tiny" dim center numberOfLines={2}>{label}</Txt>
+    </Card>
+  );
+}
 
 export default function Journey() {
   const { t, l, colors, lang } = useSettings();
@@ -19,7 +47,10 @@ export default function Journey() {
 
   const city = CITIES[progress.currentCityId ?? 'istanbul'];
   const stats = progress.cityStats(city);
+  const acts = progress.activityStats(city);
   const started = !!progress.started[city.id];
+  const done = !!progress.completed[city.id];
+  const gems = Object.keys(progress.visits).filter((id) => PLACES[id]?.gem).length;
 
   const go = () => {
     if (!started) progress.startCity(city.id);
@@ -28,106 +59,102 @@ export default function Journey() {
 
   return (
     <Screen>
-      <Row style={{ justifyContent: 'space-between' }}>
-        <View style={{ flex: 1 }}>
-          <Txt dim>{greet}{lang === 'ar' ? '،' : ','}</Txt>
+      {/* Top bar */}
+      <Row gap={12}>
+        <View style={{ flex: 1, gap: 0 }}>
+          <Txt variant="small" dim>{greet}{lang === 'ar' ? '،' : ','}</Txt>
           <Txt variant="title">{firstName} ✈️</Txt>
         </View>
-        <Bouncy
-          onPress={() => router.navigate('/settings')}
-          style={{
-            width: 44,
-            height: 44,
-            borderRadius: 22,
-            backgroundColor: colors.surfaceAlt,
-            alignItems: 'center',
-            justifyContent: 'center',
-          }}
-        >
+        <IconButton kind="surface" accessibilityLabel="settings" onPress={() => router.navigate('/settings')}>
           {session ? (
-            <Txt variant="h2" center>{session.user.name[0]?.toUpperCase()}</Txt>
+            <Txt variant="h2" center color={colors.primary}>{session.user.name[0]?.toUpperCase()}</Txt>
           ) : (
-            <Icon name="person-outline" size={20} />
+            <Icon name="person" size={20} color={colors.primary} />
           )}
-        </Bouncy>
+        </IconButton>
       </Row>
 
       {/* Hero: the "bags at the hotel, here we go" moment */}
-      <LinearGradient
-        colors={city.colors}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={{ borderRadius: 28, padding: 22, gap: 16, overflow: 'hidden' }}
-      >
-        <Txt style={{ position: 'absolute', right: -10, top: -14, fontSize: 130, opacity: 0.16 }}>{city.emoji}</Txt>
-        <View style={{ gap: 4 }}>
-          <Txt variant="title" color="#fff">
-            {started ? l(city.name) : t('heroTitle')}
-          </Txt>
-          <Txt color="rgba(255,255,255,0.88)">{started ? l(city.tagline) : t('heroSub')}</Txt>
-        </View>
-        <Row gap={14}>
-          <ProgressRing pct={stats.pct} size={74} color="#fff" track="rgba(255,255,255,0.25)">
-            <Txt color="#fff" center style={{ fontWeight: '800' }}>
-              {Math.round(stats.pct * 100)}%
+      <View style={{ paddingBottom: EDGE }}>
+        <View style={{ position: 'absolute', left: 0, right: 0, top: EDGE, bottom: 0, borderRadius: RADIUS.xl, backgroundColor: city.colors[0] }} />
+        <View style={{ position: 'absolute', left: 0, right: 0, top: EDGE, bottom: 0, borderRadius: RADIUS.xl, backgroundColor: alpha('#000000', 0.3) }} />
+        <LinearGradient
+          colors={city.colors}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={{ borderRadius: RADIUS.xl, padding: 20, gap: 16, overflow: 'hidden' }}
+        >
+          <TilePattern color="#FFFFFF" opacity={0.4} gold="#FFD27A" />
+          <Txt style={{ position: 'absolute', right: -14, top: -18, fontSize: 140, lineHeight: 170, opacity: 0.18 }}>{city.emoji}</Txt>
+          <View style={{ gap: 4 }}>
+            <Txt variant="label" color="rgba(255,255,255,0.8)">
+              {city.emoji} {l(city.name)}
             </Txt>
-          </ProgressRing>
-          <View style={{ flex: 1, gap: 2 }}>
-            <Txt variant="h2" color="#fff">
-              {l(city.name)} · {city.emoji}
+            <Txt variant="display" color="#fff">
+              {started ? l(city.tagline) : t('heroTitle')}
             </Txt>
-            <Txt variant="small" color="rgba(255,255,255,0.85)">
-              {t('ofTotal', { done: stats.done, total: stats.total })} · {t('placesN', { n: stats.total })}
-            </Txt>
+            {!started && <Txt color="rgba(255,255,255,0.9)">{t('heroSub')}</Txt>}
           </View>
-        </Row>
-        <Button
-          title={progress.completed[city.id] ? t('completed') + ' 🏆' : started ? t('continueJourney') : t('startJourney')}
-          icon={started ? 'navigate' : 'rocket'}
-          onPress={go}
-          style={{ backgroundColor: '#fff' }}
-          color={city.colors[0]}
-        />
-      </LinearGradient>
+          <Row gap={14}>
+            <ProgressRing pct={stats.pct} size={70} stroke={8} color="#fff" track="rgba(255,255,255,0.25)">
+              <Txt color="#fff" center variant="h3">{Math.round(stats.pct * 100)}%</Txt>
+            </ProgressRing>
+            <View style={{ flex: 1, gap: 6 }}>
+              <Txt variant="h3" color="#fff">
+                {t('ofTotal', { done: stats.done, total: stats.total })} · {t('placesN', { n: stats.total })}
+              </Txt>
+              <ProgressBar pct={stats.pct} color="#fff" track="rgba(255,255,255,0.22)" height={10} />
+            </View>
+          </Row>
+          <Button
+            title={done ? t('completed') + ' 🏆' : started ? t('continueJourney') : t('startJourney')}
+            icon={started ? 'navigate' : 'rocket'}
+            kind="secondary"
+            color={city.colors[0]}
+            onPress={go}
+          />
+        </LinearGradient>
+      </View>
+
+      {/* Quick stats */}
+      <Row gap={10}>
+        <MiniStat value={stats.done} label={t('placesVisited')} icon="checkmark-done" tone="success" />
+        <MiniStat value={gems} label={t('gemsFound')} icon="diamond" tone="gem" />
+        <MiniStat value={acts.done} label={t('activitiesCount')} icon="flash" tone="accent" />
+      </Row>
 
       {/* Things to do teaser */}
       {!!city.activities?.length && (
         <Bouncy onPress={() => router.push(`/city/${city.id}?tab=activities`)}>
-          <Card style={{ gap: 6, borderColor: colors.accent + '66', borderWidth: 1.5 }}>
-            <Row gap={10}>
-              <Txt style={{ fontSize: 28, lineHeight: 34 }}>🪂</Txt>
+          <Card tone="accent" style={{ gap: 10 }}>
+            <Row gap={12}>
+              <IconBadge emoji="🪂" tone="accent" size={48} />
               <View style={{ flex: 1, gap: 2 }}>
-                <Txt variant="h2" style={{ fontSize: 16 }}>
-                  {t('tabActivities')} · {l(city.name)}
-                </Txt>
+                <Txt variant="h3">{t('tabActivities')} · {l(city.name)}</Txt>
                 <Txt variant="small" dim>{t('activitiesTeaser', { n: city.activities.length })}</Txt>
               </View>
-              <Txt variant="small" color={colors.accent} style={{ fontWeight: '800' }}>
-                {progress.activityStats(city).done}/{city.activities.length}
-              </Txt>
-              <Icon name="chevron-forward" color={colors.textDim} />
+              <Icon name="chevron-forward" color={colors.accent} />
             </Row>
+            <ProgressBar pct={acts.total ? acts.done / acts.total : 0} color={colors.accent} height={10} track={alpha(colors.accent, 0.15)} />
           </Card>
         </Bouncy>
       )}
 
-      <Txt variant="label" dim style={{ marginTop: 4 }}>
-        {t('yourWorld')}
-      </Txt>
+      <SectionTitle title={t('yourWorld')} emoji="🌍" />
 
       {COUNTRIES.map((country) => {
         const open = country.cityIds.length > 0;
         return (
-          <Card key={country.id} style={{ gap: 12, opacity: open ? 1 : 0.6 }}>
-            <Row gap={10}>
-              <Txt style={{ fontSize: 30, lineHeight: 38 }}>{country.flag}</Txt>
+          <Card key={country.id} style={{ gap: 12, opacity: open ? 1 : 0.72 }}>
+            <Row gap={12}>
+              <IconBadge emoji={country.flag} tone={open ? 'primary' : 'cobalt'} size={44} />
               <Txt variant="h2" style={{ flex: 1 }}>
                 {l(country.name)}
               </Txt>
               {!open && (
-                <Row gap={4}>
-                  <Icon name="lock-closed" size={14} color={colors.textDim} />
-                  <Txt variant="small" dim>{t('comingSoon')}</Txt>
+                <Row gap={4} style={{ backgroundColor: colors.surfaceAlt, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}>
+                  <Icon name="lock-closed" size={12} color={colors.textDim} />
+                  <Txt variant="tiny" dim>{t('comingSoon')}</Txt>
                 </Row>
               )}
             </Row>
@@ -135,7 +162,7 @@ export default function Journey() {
             {country.cityIds.map((id) => {
               const c = CITIES[id];
               const s = progress.cityStats(c);
-              const done = !!progress.completed[id];
+              const cityDone = !!progress.completed[id];
               return (
                 <Bouncy
                   key={id}
@@ -143,34 +170,33 @@ export default function Journey() {
                     if (!progress.started[id]) progress.startCity(id);
                     router.push(`/city/${id}`);
                   }}
-                  style={{ backgroundColor: colors.surfaceAlt, borderRadius: 16, padding: 12, gap: 8 }}
                 >
-                  <Row gap={10}>
-                    <Txt style={{ fontSize: 24, lineHeight: 30 }}>{c.emoji}</Txt>
-                    <View style={{ flex: 1 }}>
-                      <Txt variant="h2" style={{ fontSize: 16 }}>{l(c.name)}</Txt>
-                      <Txt variant="small" dim>
-                        {done ? t('completed') + ' 🏆' : t('ofTotal', { done: s.done, total: s.total })}
-                      </Txt>
-                    </View>
-                    <Icon name="chevron-forward" color={colors.textDim} />
-                  </Row>
-                  <ProgressBar pct={s.pct} color={done ? colors.success : colors.accent} height={6} />
+                  <Card flat style={{ backgroundColor: colors.surfaceAlt, padding: 12, gap: 10 }}>
+                    <Row gap={10}>
+                      <Txt style={{ fontSize: 26, lineHeight: 32 }}>{c.emoji}</Txt>
+                      <View style={{ flex: 1 }}>
+                        <Txt variant="h3">{l(c.name)}</Txt>
+                        <Txt variant="small" dim>
+                          {cityDone ? t('completed') + ' 🏆' : t('ofTotal', { done: s.done, total: s.total })}
+                        </Txt>
+                      </View>
+                      <Icon name="chevron-forward" color={colors.textDim} />
+                    </Row>
+                    <ProgressBar pct={s.pct} color={cityDone ? colors.success : colors.primary} height={10} track={colors.surface} />
+                  </Card>
                 </Bouncy>
               );
             })}
 
             {country.upcoming.length > 0 && (
               <View style={{ gap: 8 }}>
-                <Txt variant="small" dim style={{ fontWeight: '700' }}>
-                  {t('comingNext')}
-                </Txt>
+                <Txt variant="label" dim>{t('comingNext')}</Txt>
                 <Row gap={6} style={{ flexWrap: 'wrap' }}>
                   {country.upcoming.map((u, i) => (
                     <Row
                       key={i}
                       gap={4}
-                      style={{ borderWidth: 1, borderColor: colors.border, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 }}
+                      style={{ borderWidth: 2, borderColor: colors.border, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 4 }}
                     >
                       <Icon name="lock-closed" size={11} color={colors.textDim} />
                       <Txt variant="small" dim>{l(u)}</Txt>

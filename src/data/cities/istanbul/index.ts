@@ -12,7 +12,7 @@ export const istanbul: City = {
   id: 'istanbul',
   countryId: 'tr',
   emoji: '🕌',
-  colors: ['#0F4C5C', '#E36414'],
+  colors: ['#00717A', '#E8590C'],
   center: { lat: 41.0082, lng: 28.9784 },
   name: { en: 'Istanbul', ar: 'إسطنبول', tr: 'İstanbul' },
   tagline: {

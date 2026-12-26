@@ -3,7 +3,7 @@ import { ActivityIndicator, StyleSheet, useWindowDimensions, View } from 'react-
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CityMap, useRouteStart } from '@/components/map/CityMap';
 import { CheckButton } from '@/components/PlaceCard';
-import { Bouncy, Icon, ProgressBar, Row, Txt } from '@/components/ui';
+import { Bouncy, Icon, IconButton, ProgressBar, Row, Txt } from '@/components/ui';
 import { CITIES } from '@/data/world';
 import { formatDistance, nearest } from '@/services/geo';
 import { useLocation } from '@/store/location';
@@ -27,45 +27,29 @@ export default function MapScreen() {
   const units = { m: t('m'), km: t('km') };
   const fromLabel = kind === 'here' ? t('fromHere') : kind === 'last' ? t('fromLast') : t('fromCenter');
 
-  const fab = {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    backgroundColor: colors.surface,
-    alignItems: 'center' as const,
-    justifyContent: 'center' as const,
-    shadowColor: '#000',
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 4,
-  };
-
   return (
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       <CityMap city={city} places={city.places} height={height} fitKey="full" focusId={focus ?? null} rounded={false} bottomInset={insets.bottom + 130} />
 
       {/* Top bar */}
       <Row style={[styles.top, { top: insets.top + 10 }]} gap={10}>
-        <Bouncy onPress={() => (router.canGoBack() ? router.back() : router.replace(`/city/${city.id}`))} style={fab}>
-          <Icon name="arrow-back" />
-        </Bouncy>
-        <View style={[styles.pill, { backgroundColor: colors.surface }]}>
-          <Txt variant="small" style={{ fontWeight: '800' }}>
+        <IconButton name="arrow-back" accessibilityLabel="back" onPress={() => (router.canGoBack() ? router.back() : router.replace(`/city/${city.id}`))} />
+        <View style={[styles.pill, { backgroundColor: colors.surface, borderColor: colors.border, borderBottomColor: colors.borderStrong }]}>
+          <Txt variant="small" style={{ fontWeight: '900' }}>
             {city.emoji} {l(city.name)} · {stats.done}/{stats.total}
           </Txt>
           <View style={{ width: 90 }}>
-            <ProgressBar pct={stats.pct} height={4} />
+            <ProgressBar pct={stats.pct} height={6} color={colors.primary} />
           </View>
         </View>
-        <Bouncy onPress={locate} disabled={locating} style={fab}>
+        <IconButton onPress={locate} disabled={locating} accessibilityLabel={t('useMyLocation')}>
           {locating ? <ActivityIndicator color={colors.primary} /> : <Icon name="locate" color={colors.primary} />}
-        </Bouncy>
+        </IconButton>
       </Row>
 
       {/* Next stop card */}
       <View style={[styles.bottom, { bottom: insets.bottom + 14 }]}>
-        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border, borderBottomColor: colors.borderStrong }]}>
           {next ? (
             <Row gap={12}>
               <Bouncy style={{ flex: 1, gap: 2 }} onPress={() => router.push(`/place/${next.place.id}`)}>
@@ -92,7 +76,7 @@ export default function MapScreen() {
 
 const styles = StyleSheet.create({
   top: { position: 'absolute', left: 14, right: 14, justifyContent: 'space-between', zIndex: 1000 },
-  pill: { flexShrink: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, alignItems: 'center', gap: 4 },
+  pill: { flexShrink: 1, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8, alignItems: 'center', gap: 4, borderWidth: 2, borderBottomWidth: 4 },
   bottom: { position: 'absolute', left: 14, right: 14, alignItems: 'center', zIndex: 1000 },
-  card: { width: '100%', maxWidth: 520, borderRadius: 22, padding: 14, borderWidth: StyleSheet.hairlineWidth, gap: 6 },
+  card: { width: '100%', maxWidth: 520, borderRadius: 24, padding: 14, borderWidth: 2, borderBottomWidth: 5, gap: 6 },
 });

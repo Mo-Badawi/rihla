@@ -1,5 +1,6 @@
 import type { ActivityCategory, PlaceCategory } from '@/data/types';
 import type { StringKey } from '@/i18n/strings';
+import type { ToneName } from '@/theme/colors';
 import type { IconName } from './ui';
 
 export const CATEGORY_ICON: Record<PlaceCategory | ActivityCategory, IconName> = {
@@ -46,3 +47,25 @@ export function formatMinutes(min: number, t: T): string {
   const m = min % 60;
   return m ? `${t('hoursN', { n: h })} ${t('minutesN', { n: m })}` : t('hoursN', { n: h });
 }
+
+/** Colour family for each category's icon badge. */
+export const CATEGORY_TONE: Record<PlaceCategory | ActivityCategory, ToneName> = {
+  mosque: 'primary',
+  church: 'cobalt',
+  palace: 'must',
+  museum: 'cobalt',
+  bazaar: 'accent',
+  viewpoint: 'primary',
+  nature: 'success',
+  neighborhood: 'accent',
+  historic: 'must',
+  experience: 'gem',
+  adrenaline: 'accent',
+  water: 'cobalt',
+  outdoors: 'success',
+  sports: 'must',
+  family: 'gem',
+  culture: 'accent',
+  calm: 'primary',
+  spiritual: 'primary',
+};

@@ -1,15 +1,15 @@
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { Animated, Pressable, StyleSheet, View } from 'react-native';
+import { Animated, View } from 'react-native';
 import type { Place } from '@/data/types';
 import { formatDistance } from '@/services/geo';
 import { useProgress } from '@/store/progress';
 import { useSettings } from '@/store/settings';
-import { CATEGORY_ICON, formatMinutes, priceLabel } from './format';
-import { Bouncy, Icon, Row, Tag, Txt } from './ui';
+import { CATEGORY_ICON, CATEGORY_TONE, formatMinutes, priceLabel } from './format';
+import { alpha, Bouncy, Card, Icon, IconBadge, Press3D, Row, ToneTag, Txt } from './ui';
 
-/** The animated checkbox: pops and turns green when you check a place. */
-export function CheckButton({ placeId, size = 34 }: { placeId: string; size?: number }) {
+/** The 3D checkbox: pops and turns green when you check a place. */
+export function CheckButton({ placeId, size = 40 }: { placeId: string; size?: number }) {
   const { isVisited, toggleVisit } = useProgress();
   const { colors } = useSettings();
   const done = isVisited(placeId);
@@ -26,23 +26,21 @@ export function CheckButton({ placeId, size = 34 }: { placeId: string; size?: nu
   }, [done, scale]);
 
   return (
-    <Bouncy sound={false} onPress={() => toggleVisit(placeId)} accessibilityLabel="toggle visited">
-      <Animated.View
-        style={[
-          styles.check,
-          {
-            width: size,
-            height: size,
-            borderRadius: size / 2,
-            borderColor: done ? colors.success : colors.border,
-            backgroundColor: done ? colors.success : 'transparent',
-            transform: [{ scale }],
-          },
-        ]}
+    <Animated.View style={{ transform: [{ scale }] }}>
+      <Press3D
+        sound={false}
+        onPress={() => toggleVisit(placeId)}
+        accessibilityLabel="toggle visited"
+        accessibilityState={{ checked: done }}
+        face={done ? colors.success : colors.surface}
+        edge={done ? colors.successInk : colors.borderStrong}
+        border={done ? undefined : colors.border}
+        radius={size / 2}
+        faceStyle={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }}
       >
-        {done && <Icon name="checkmark" size={size * 0.62} color="#fff" />}
-      </Animated.View>
-    </Bouncy>
+        <Icon name="checkmark" size={size * 0.58} color={done ? '#fff' : alpha(colors.textDim, 0.35)} />
+      </Press3D>
+    </Animated.View>
   );
 }
 
@@ -50,52 +48,58 @@ export function PlaceCard({ place, index, legKm }: { place: Place; index?: numbe
   const { l, t, colors } = useSettings();
   const { isVisited } = useProgress();
   const done = isVisited(place.id);
+  const tone = CATEGORY_TONE[place.category];
+
+  const meta = [
+    place.kind === 'activity' ? null : t(`cat_${place.category}`),
+    formatMinutes(place.minutes, t),
+    place.price !== undefined ? priceLabel(place.price, t('free')) : null,
+    legKm !== undefined ? formatDistance(legKm, { m: t('m'), km: t('km') }) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
-    <Pressable onPress={() => router.push(`/place/${place.id}`)}>
-      {({ pressed }) => (
-        <Row
-          gap={12}
-          style={[
-            styles.card,
-            {
-              backgroundColor: done ? colors.successBg : colors.surface,
-              borderColor: done ? colors.success + '55' : colors.border,
-              opacity: pressed ? 0.85 : 1,
-            },
-          ]}
-        >
+    <Bouncy sound={false} onPress={() => router.push(`/place/${place.id}`)} accessibilityLabel={l(place.name)}>
+      <Card tone={done ? 'success' : undefined} style={{ padding: 12 }}>
+        <Row gap={12}>
           {index !== undefined ? (
-            <View style={[styles.index, { backgroundColor: done ? colors.success : colors.primary }]}>
-              <Txt variant="small" color="#fff" center style={{ fontWeight: '800' }}>
+            <View
+              style={{
+                width: 42,
+                height: 42,
+                borderRadius: 14,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: done ? colors.success : colors.primary,
+                borderBottomWidth: 3,
+                borderBottomColor: done ? colors.successInk : colors.primaryInk,
+              }}
+            >
+              <Txt variant="h3" color="#fff" center>
                 {index + 1}
               </Txt>
             </View>
           ) : (
-            <View style={[styles.icon, { backgroundColor: colors.surfaceAlt }]}>
-              <Icon name={CATEGORY_ICON[place.category]} size={20} color={colors.primary} />
-            </View>
+            <IconBadge name={CATEGORY_ICON[place.category]} tone={done ? 'success' : tone} />
           )}
-          <View style={{ flex: 1, gap: 4 }}>
+          <View style={{ flex: 1, gap: 5 }}>
             <Txt
-              variant="h2"
+              variant="h3"
               numberOfLines={2}
-              style={[{ fontSize: 16, lineHeight: 21 }, done && { textDecorationLine: 'line-through', opacity: 0.7 }]}
+              style={done ? { textDecorationLine: 'line-through', opacity: 0.65 } : undefined}
             >
               {l(place.name)}
             </Txt>
-            <Row gap={6} style={{ flexWrap: 'wrap' }}>
-              {place.gem && <Tag label={t('gem')} color={colors.gem} bg={colors.gemBg} icon="diamond" />}
-              {place.must && <Tag label={t('must')} color={colors.must} bg={colors.mustBg} icon="star" />}
-              {place.sunnah && <Tag label={t('sunnah')} color={colors.success} bg={colors.successBg} icon="moon" />}
-              {place.dayTrip && <Tag label={t('dayTrip')} color={colors.primary} bg={colors.surfaceAlt} icon="car" />}
-              <Txt variant="small" dim>
-                {place.kind === 'activity' ? '' : `${t(`cat_${place.category}`)} · `}
-                {formatMinutes(place.minutes, t)}
-                {place.price !== undefined ? ` · ${priceLabel(place.price, t('free'))}` : ''}
-                {legKm !== undefined ? ` · ${formatDistance(legKm, { m: t('m'), km: t('km') })}` : ''}
-              </Txt>
+            <Row gap={5} style={{ flexWrap: 'wrap' }}>
+              {place.gem && <ToneTag label={t('gem')} tone="gem" icon="diamond" />}
+              {place.must && <ToneTag label={t('must')} tone="must" icon="star" />}
+              {place.sunnah && <ToneTag label={t('sunnah')} tone="success" icon="moon" />}
+              {place.dayTrip && <ToneTag label={t('dayTrip')} tone="cobalt" icon="car" />}
             </Row>
+            <Txt variant="small" dim numberOfLines={1}>
+              {meta}
+            </Txt>
             {place.area && (
               <Txt variant="small" dim numberOfLines={1}>
                 📍 {l(place.area)}
@@ -104,14 +108,7 @@ export function PlaceCard({ place, index, legKm }: { place: Place; index?: numbe
           </View>
           <CheckButton placeId={place.id} />
         </Row>
-      )}
-    </Pressable>
+      </Card>
+    </Bouncy>
   );
 }
-
-const styles = StyleSheet.create({
-  card: { padding: 12, borderRadius: 18, borderWidth: 1 },
-  icon: { width: 42, height: 42, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
-  index: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
-  check: { borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
-});

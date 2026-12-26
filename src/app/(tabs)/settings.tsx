@@ -1,21 +1,20 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Alert, Platform, Switch, View } from 'react-native';
+import { Alert, Platform, View } from 'react-native';
 import { LanguagePicker } from '@/components/LanguagePicker';
 import { Screen } from '@/components/Screen';
-import { Button, Card, Icon, Row, Segmented, Txt, type IconName } from '@/components/ui';
+import { Button, Card, IconBadge, Row, SectionTitle, Segmented, Toggle, Txt, type IconName, type ToneName } from '@/components/ui';
 import { CONFIG } from '@/config';
 import { useAuth } from '@/store/auth';
 import { useProgress } from '@/store/progress';
 import { useSettings, type ThemeMode } from '@/store/settings';
 
-function ToggleRow({ icon, label, value, onChange }: { icon: IconName; label: string; value: boolean; onChange: (v: boolean) => void }) {
-  const { colors } = useSettings();
+function ToggleRow({ icon, label, value, onChange, tone = 'primary' }: { icon: IconName; label: string; value: boolean; onChange: (v: boolean) => void; tone?: ToneName }) {
   return (
     <Row gap={12}>
-      <Icon name={icon} size={20} color={colors.primary} />
-      <Txt style={{ flex: 1, fontWeight: '600' }}>{label}</Txt>
-      <Switch value={value} onValueChange={onChange} trackColor={{ true: colors.accent, false: colors.border }} thumbColor="#fff" />
+      <IconBadge name={icon} tone={tone} size={38} />
+      <Txt variant="h3" style={{ flex: 1 }}>{label}</Txt>
+      <Toggle value={value} onChange={onChange} accessibilityLabel={label} />
     </Row>
   );
 }
@@ -39,15 +38,15 @@ export default function Settings() {
 
   return (
     <Screen>
-      <Txt variant="display">{t('tabSettings')}</Txt>
+      <Txt variant="display">⚙️ {t('tabSettings')}</Txt>
 
       {/* Account */}
-      <Txt variant="label" dim>{t('account')}</Txt>
+      <SectionTitle title={t('account')} />
       <Card style={{ gap: 12 }}>
         {session ? (
           <>
             <Row gap={12}>
-              <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: colors.primary, borderBottomWidth: 4, borderBottomColor: colors.primaryInk, alignItems: 'center', justifyContent: 'center' }}>
                 <Txt variant="title" color={colors.primaryText} center>{session.user.name[0]?.toUpperCase()}</Txt>
               </View>
               <View style={{ flex: 1 }}>
@@ -59,8 +58,8 @@ export default function Settings() {
           </>
         ) : (
           <>
-            <Row gap={10}>
-              <Txt style={{ fontSize: 28, lineHeight: 34 }}>🎒</Txt>
+            <Row gap={12}>
+              <IconBadge emoji="🎒" tone="accent" size={48} />
               <Txt style={{ flex: 1 }} dim>{t('guest')}</Txt>
             </Row>
             <Row gap={10}>
@@ -74,10 +73,10 @@ export default function Settings() {
         )}
       </Card>
 
-      <Txt variant="label" dim>{t('language')}</Txt>
+      <SectionTitle title={t('language')} />
       <LanguagePicker />
 
-      <Txt variant="label" dim>{t('appearance')}</Txt>
+      <SectionTitle title={t('appearance')} />
       <Segmented<ThemeMode>
         value={s.themeMode}
         onChange={(v) => s.set({ themeMode: v })}
@@ -89,21 +88,21 @@ export default function Settings() {
       />
 
       <Card style={{ gap: 16 }}>
-        <ToggleRow icon="musical-notes" label={t('soundEffects')} value={s.sound} onChange={(v) => s.set({ sound: v })} />
+        <ToggleRow icon="musical-notes" tone="gem" label={t('soundEffects')} value={s.sound} onChange={(v) => s.set({ sound: v })} />
         {Platform.OS !== 'web' && (
-          <ToggleRow icon="phone-portrait" label={t('haptics')} value={s.haptics} onChange={(v) => s.set({ haptics: v })} />
+          <ToggleRow icon="phone-portrait" tone="cobalt" label={t('haptics')} value={s.haptics} onChange={(v) => s.set({ haptics: v })} />
         )}
       </Card>
 
-      <Card style={{ gap: 6, backgroundColor: colors.surfaceAlt }}>
-        <Row gap={8}>
-          <Icon name="map" size={18} color={colors.accent} />
-          <Txt variant="label" color={colors.accent}>{t('roadmap')}</Txt>
+      <Card tone="cobalt" style={{ gap: 8 }}>
+        <Row gap={10}>
+          <IconBadge name="map" tone="cobalt" size={36} />
+          <Txt variant="label" color={colors.cobalt}>{t('roadmap')}</Txt>
         </Row>
         <Txt>{t('roadmapText')}</Txt>
       </Card>
 
-      <Button title={t('resetProgress')} kind="ghost" icon="trash-outline" color={colors.danger} onPress={confirmReset} />
+      <Button title={t('resetProgress')} kind="danger" icon="trash-outline" onPress={confirmReset} />
       <Txt variant="small" dim center>
         Rihla · {t('version')} {Constants.expoConfig?.version ?? '1.0.0'}
       </Txt>

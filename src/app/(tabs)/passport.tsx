@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { Screen } from '@/components/Screen';
-import { Bouncy, Card, Icon, ProgressRing, Row, Txt, type IconName } from '@/components/ui';
+import { alpha, Bouncy, Card, IconBadge, ProgressRing, Row, SectionTitle, Txt, type IconName, type ToneName } from '@/components/ui';
+import { CATEGORY_ICON, CATEGORY_TONE } from '@/components/format';
 import { ISTANBUL_ASIAN_DISTRICTS, ISTANBUL_ASIAN_EXTRA } from '@/data/cities/istanbul';
 import { CITIES, PLACES } from '@/data/world';
 import type { StringKey } from '@/i18n/strings';
@@ -9,14 +10,15 @@ import { distanceKm } from '@/services/geo';
 import { useProgress } from '@/store/progress';
 import { useSettings } from '@/store/settings';
 
-function Stat({ value, label, icon, color }: { value: string | number; label: string; icon: IconName; color: string }) {
-  const { colors } = useSettings();
+function Stat({ value, label, icon, tone }: { value: string | number; label: string; icon: IconName; tone: ToneName }) {
   return (
-    <View style={{ flexBasis: '47%', flexGrow: 1, backgroundColor: colors.surface, borderRadius: 18, padding: 14, gap: 4, borderWidth: 1, borderColor: colors.border }}>
-      <Icon name={icon} size={20} color={color} />
-      <Txt variant="title">{value}</Txt>
-      <Txt variant="small" dim>{label}</Txt>
-    </View>
+    <Card style={{ flexBasis: '30%', flexGrow: 1, padding: 12, gap: 8 }}>
+      <IconBadge name={icon} tone={tone} size={36} />
+      <View>
+        <Txt variant="title" style={{ fontSize: 22, lineHeight: 28 }}>{value}</Txt>
+        <Txt variant="tiny" dim numberOfLines={2}>{label}</Txt>
+      </View>
+    </Card>
   );
 }
 
@@ -64,17 +66,17 @@ export default function Passport() {
 
   return (
     <Screen>
-      <View style={{ gap: 4 }}>
-        <Txt variant="label" dim>{t('passport')}</Txt>
+      <View style={{ gap: 2 }}>
+        <Txt variant="label" color={colors.primary}>{t('passport')}</Txt>
         <Txt variant="display">📘 {t('tabPassport')}</Txt>
       </View>
 
       <Row gap={10} style={{ flexWrap: 'wrap' }}>
-        <Stat value={visitedPlaces.length} label={t('placesVisited')} icon="checkmark-done-circle" color={colors.success} />
-        <Stat value={doneActivities.length} label={t('activitiesCount')} icon="flash" color={colors.accent} />
-        <Stat value={gems} label={t('gemsFound')} icon="diamond" color={colors.gem} />
-        <Stat value={citiesDone} label={t('citiesDone')} icon="trophy" color={colors.must} />
-        <Stat value={km.toFixed(1)} label={t('kmExplored')} icon="footsteps" color={colors.accent} />
+        <Stat value={visitedPlaces.length} label={t('placesVisited')} icon="checkmark-done" tone="success" />
+        <Stat value={doneActivities.length} label={t('activitiesCount')} icon="flash" tone="accent" />
+        <Stat value={gems} label={t('gemsFound')} icon="diamond" tone="gem" />
+        <Stat value={citiesDone} label={t('citiesDone')} icon="trophy" tone="must" />
+        <Stat value={km.toFixed(1)} label={t('kmExplored')} icon="footsteps" tone="cobalt" />
       </Row>
 
       {/* City stamps */}
@@ -83,63 +85,73 @@ export default function Passport() {
           const s = progress.cityStats(c);
           const done = !!progress.completed[c.id];
           return (
-            <Bouncy key={c.id} onPress={() => router.push(`/city/${c.id}`)} style={{ alignItems: 'center', gap: 6 }}>
-              <View
-                style={{
-                  width: 104,
-                  height: 104,
-                  borderRadius: 52,
-                  borderWidth: 3,
-                  borderStyle: 'dashed',
-                  borderColor: done ? colors.accent : colors.border,
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  transform: [{ rotate: done ? '-8deg' : '0deg' }],
-                  backgroundColor: done ? colors.mustBg : 'transparent',
-                }}
-              >
-                <ProgressRing pct={s.pct} size={84} stroke={5} color={done ? colors.accent : colors.primary}>
-                  <Txt style={{ fontSize: 30, lineHeight: 36, opacity: s.done ? 1 : 0.35 }}>{c.emoji}</Txt>
-                </ProgressRing>
-              </View>
-              <Txt variant="small" center style={{ fontWeight: '700' }}>{l(c.name)}</Txt>
-              <Txt variant="small" dim center>{done ? '🏆' : `${s.done}/${s.total}`}</Txt>
+            <Bouncy key={c.id} onPress={() => router.push(`/city/${c.id}`)} accessibilityLabel={l(c.name)}>
+              <Card style={{ alignItems: 'center', gap: 6, paddingHorizontal: 18 }}>
+                <View
+                  style={{
+                    width: 104,
+                    height: 104,
+                    borderRadius: 52,
+                    borderWidth: 3,
+                    borderStyle: 'dashed',
+                    borderColor: done ? colors.accent : colors.border,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    transform: [{ rotate: done ? '-8deg' : '0deg' }],
+                    backgroundColor: done ? colors.mustBg : 'transparent',
+                  }}
+                >
+                  <ProgressRing pct={s.pct} size={84} stroke={7} color={done ? colors.accent : colors.primary}>
+                    <Txt style={{ fontSize: 30, lineHeight: 38, opacity: s.done ? 1 : 0.4 }}>{c.emoji}</Txt>
+                  </ProgressRing>
+                </View>
+                <Txt variant="h3" center>{l(c.name)}</Txt>
+                <Txt variant="small" dim center>{done ? '🏆' : `${s.done}/${s.total}`}</Txt>
+              </Card>
             </Bouncy>
           );
         })}
       </Row>
 
-      <Txt variant="label" dim>{t('achievements')}</Txt>
+      <SectionTitle title={t('achievements')} emoji="🏅" right={<Txt variant="small" dim>{achievements.filter((a) => a.ok).length}/{achievements.length}</Txt>} />
       <Row gap={10} style={{ flexWrap: 'wrap' }}>
         {achievements.map((a) => (
-          <View
+          <Card
             key={a.key}
+            tone={a.ok ? 'must' : undefined}
             style={{
               flexBasis: '30%',
               flexGrow: 1,
               alignItems: 'center',
               gap: 4,
               padding: 12,
-              borderRadius: 18,
-              backgroundColor: a.ok ? colors.surface : colors.surfaceAlt,
-              borderWidth: 1,
-              borderColor: a.ok ? colors.accent + '88' : colors.border,
-              opacity: a.ok ? 1 : 0.55,
+              backgroundColor: a.ok ? undefined : colors.surfaceAlt,
             }}
           >
-            <Txt style={{ fontSize: 30, lineHeight: 38 }} center>{a.ok ? a.emoji : '🔒'}</Txt>
-            <Txt variant="small" center style={{ fontWeight: '800' }}>{t(a.key)}</Txt>
-            <Txt variant="small" center dim style={{ fontSize: 11, lineHeight: 15 }}>
+            <View
+              style={{
+                width: 52,
+                height: 52,
+                borderRadius: 26,
+                alignItems: 'center',
+                justifyContent: 'center',
+                backgroundColor: a.ok ? colors.surface : alpha(colors.textDim, 0.12),
+              }}
+            >
+              <Txt style={{ fontSize: 28, lineHeight: 36, opacity: a.ok ? 1 : 0.5 }} center>{a.ok ? a.emoji : '🔒'}</Txt>
+            </View>
+            <Txt variant="small" center style={{ fontWeight: '900' }}>{t(a.key)}</Txt>
+            <Txt variant="tiny" center dim style={{ fontWeight: '700' }}>
               {t(`${a.key}_d` as StringKey)}
             </Txt>
-          </View>
+          </Card>
         ))}
       </Row>
 
-      <Txt variant="label" dim>{t('recent')}</Txt>
+      <SectionTitle title={t('recent')} emoji="🕒" />
       {visits.length === 0 ? (
         <Card style={{ alignItems: 'center', gap: 6 }}>
-          <Txt style={{ fontSize: 36, lineHeight: 44 }}>🗺️</Txt>
+          <Txt style={{ fontSize: 40, lineHeight: 48 }}>🗺️</Txt>
           <Txt dim center>{t('noVisits')}</Txt>
         </Card>
       ) : (
@@ -148,10 +160,10 @@ export default function Passport() {
             .slice(-8)
             .reverse()
             .map(([id, v]) => (
-              <Bouncy key={id} onPress={() => router.push(`/place/${id}`)}>
-                <Row gap={10}>
-                  <Icon name="checkmark-circle" size={20} color={colors.success} />
-                  <Txt style={{ flex: 1 }} numberOfLines={1}>{l(PLACES[id].name)}</Txt>
+              <Bouncy key={id} onPress={() => router.push(`/place/${id}`)} accessibilityLabel={l(PLACES[id].name)}>
+                <Row gap={12}>
+                  <IconBadge name={CATEGORY_ICON[PLACES[id].category]} tone={CATEGORY_TONE[PLACES[id].category]} size={36} />
+                  <Txt variant="h3" style={{ flex: 1 }} numberOfLines={1}>{l(PLACES[id].name)}</Txt>
                   <Txt variant="small" dim>{fmt(v.at)}</Txt>
                 </Row>
               </Bouncy>

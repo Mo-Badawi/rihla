@@ -28,6 +28,7 @@ export function CityMap({
   focusId,
   rounded = true,
   bottomInset = 0,
+  fixed,
 }: {
   city: City;
   /** Places to show (already filtered). Unvisited ones form the route. */
@@ -37,13 +38,15 @@ export function CityMap({
   focusId?: string | null;
   rounded?: boolean;
   bottomInset?: number;
+  /** Keep the places in the given order (a planned day) instead of working out a route. */
+  fixed?: boolean;
 }) {
   const { t, l, isDark, isRTL } = useSettings();
   const { visits } = useProgress();
   const { start, kind } = useRouteStart(city);
 
   const { points, route } = useMemo(() => {
-    const steps = planRoute(start, places.filter((p) => !visits[p.id]));
+    const steps = fixed ? places.map((place) => ({ place })) : planRoute(start, places.filter((p) => !visits[p.id]));
     const order = new Map(steps.map((s, i) => [s.place.id, i + 1]));
     const pts: MapPoint[] = places.map((p) => ({
       id: p.id,
@@ -55,9 +58,9 @@ export function CityMap({
       kind: p.gem ? 'gem' : p.must ? 'must' : 'normal',
       order: order.get(p.id) ?? null,
     }));
-    const line = steps.length ? [[start.lat, start.lng], ...steps.map((s) => [s.place.lat, s.place.lng])] : [];
+    const line = steps.length ? [...(fixed ? [] : [[start.lat, start.lng]]), ...steps.map((s) => [s.place.lat, s.place.lng])] : [];
     return { points: pts, route: line };
-  }, [places, visits, start, l, t]);
+  }, [places, visits, start, l, t, fixed]);
 
   const startProp = useMemo<MapStart>(() => ({ lat: start.lat, lng: start.lng, kind }), [start.lat, start.lng, kind]);
 
@@ -65,7 +68,7 @@ export function CityMap({
     <RouteMap
       points={points}
       route={route}
-      start={startProp}
+      start={fixed ? null : startProp}
       dark={isDark}
       rtl={isRTL}
       openLabel={t('openPlace')}

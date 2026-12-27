@@ -1,0 +1,80 @@
+import type { CityPlanning } from '../../types';
+
+/** What the trip planner needs to know about Istanbul. */
+export const istanbulPlanning: CityPlanning = {
+  // Most iconic first: with only a day or two, the plan is built from the top.
+  highlights: [
+    'ist-hagia-sophia',
+    'ist-blue-mosque',
+    'ist-topkapi',
+    'ist-basilica-cistern',
+    'ist-suleymaniye',
+    'ist-grand-bazaar',
+    'ist-galata-tower',
+    'ist-ferry-continents',
+    'ist-dolmabahce',
+    'ist-spice-bazaar',
+    'ist-ortakoy',
+    'ist-maidens-tower',
+    'ist-istiklal',
+    'ist-balat',
+    'ist-eyup-sultan',
+    'ist-salacak',
+    'ist-buyukada',
+    'ist-bosphorus-cruise',
+    'ist-chora',
+    'ist-pierre-loti',
+    'ist-rumeli-hisari',
+    'ist-camlica',
+    'ist-kadikoy-market',
+  ],
+  hints: {
+    // Weekly closing days (0 = Sunday).
+    'ist-topkapi': { closed: [2] },
+    'ist-grand-bazaar': { closed: [0] },
+    'ist-sahaflar': { closed: [0] },
+    'ist-valide-han': { closed: [0] },
+    'ist-dolmabahce': { closed: [1] },
+    'ist-beylerbeyi': { closed: [1] },
+    'ist-kucuksu': { closed: [1] },
+    'ist-beykoz-kasri': { closed: [1] },
+    'ist-naval-museum': { closed: [1] },
+    'ist-istanbul-modern': { closed: [1] },
+    'ist-pera-museum': { closed: [1] },
+    'ist-museum-innocence': { closed: [1] },
+    'ist-salt-galata': { closed: [1] },
+    'ist-sakip-sabanci': { closed: [1] },
+    'ist-rahmi-koc': { closed: [1] },
+    'ist-ashiyan': { closed: [1] },
+    'ist-rumeli-hisari': { closed: [1] },
+
+    // The right moment of the day.
+    'ist-salacak': { when: 'sunset' },
+    'act-fajr-eyup': { when: 'fajr' },
+    'act-run-bosphorus': { when: 'morning' },
+    'act-breakfast-street': { when: 'morning' },
+    'act-fishing-boat': { when: 'morning' },
+    'act-jumuah': { when: 'jumuah', only: [5] },
+    'act-iftar': { when: 'sunset', ramadan: true },
+    'act-football': { when: 'evening', months: [8, 9, 10, 11, 12, 1, 2, 3, 4, 5], only: [6, 0] },
+
+    // Seasons (1 = January).
+    'act-tulips': { months: [4] },
+    'act-migration': { months: [9] },
+    'act-ski': { months: [1, 2, 3] },
+    'act-jetski': { months: [6, 7, 8, 9] },
+    'act-sailing': { months: [4, 5, 6, 7, 8, 9, 10] },
+    'act-paragliding': { months: [4, 5, 6, 7, 8, 9, 10] },
+    'act-skydive': { months: [4, 5, 6, 7, 8, 9, 10] },
+    'act-canoe-agva': { months: [4, 5, 6, 7, 8, 9, 10] },
+    'act-riva-boat': { months: [4, 5, 6, 7, 8, 9, 10] },
+
+    // Ferry islands: every crossing takes longer than the distance says.
+    'ist-buyukada': { island: true },
+    'ist-aya-yorgi': { island: true },
+    'ist-heybeliada': { island: true },
+    'ist-burgazada': { island: true },
+    'ist-kinaliada': { island: true },
+    'act-cycle-island': { island: true },
+  },
+};

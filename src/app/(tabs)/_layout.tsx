@@ -34,12 +34,12 @@ function Dock({ state, navigateToTab, insets }: BottomTabBarProps) {
                 backgroundColor: on ? BRAND.saffron : 'transparent',
               }}
             >
-              <Row gap={7} style={{ justifyContent: 'center' }}>
+              <View style={{ alignItems: 'center', gap: 2 }}>
                 <Icon name={nav.icon[on ? 0 : 1]} size={20} color={fg} />
-                <Txt variant="label" color={fg} numberOfLines={1}>
+                <Txt variant="tiny" color={fg} numberOfLines={1}>
                   {t(nav.label)}
                 </Txt>
-              </Row>
+              </View>
             </Bouncy>
           );
         })}

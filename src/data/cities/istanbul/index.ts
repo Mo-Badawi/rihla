@@ -6,6 +6,7 @@ import { asianPlaces } from './places-asian';
 import { europeanPlaces } from './places-european';
 import { extraPlaces } from './places-extra';
 import { historicPlaces } from './places-historic';
+import { istanbulPlanning } from './planning';
 import { outerPlaces } from './places-outer';
 
 export const istanbul: City = {
@@ -36,6 +37,7 @@ export const istanbul: City = {
   ],
   places: [...historicPlaces, ...europeanPlaces, ...asianPlaces, ...extraPlaces, ...outerPlaces],
   activities: [...activitiesAction, ...activitiesMore, ...activitiesOuter],
+  planning: istanbulPlanning,
 };
 
 /** Places on the Asian side of the Bosphorus (for the "Two continents" achievement). */

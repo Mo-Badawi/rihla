@@ -9,10 +9,11 @@ service cloud.firestore {
         return request.auth != null && request.auth.uid == uid;
       }
       function isProgress(d) {
-        return d.keys().hasOnly(['visits', 'removed', 'started', 'completed', 'currentCityId', 'resetAt', 'updatedAt'])
+        return d.keys().hasOnly(['visits', 'removed', 'started', 'completed', 'currentCityId', 'plan', 'planAt', 'resetAt', 'updatedAt'])
           && d.visits is map && d.visits.size() <= 20000
           && d.removed is map && d.removed.size() <= 20000
           && d.started is map && d.completed is map
+          && (d.plan == null || d.plan is map) && d.planAt is string
           && d.resetAt is string && d.updatedAt is string;
       }
       allow read, delete: if isOwner();

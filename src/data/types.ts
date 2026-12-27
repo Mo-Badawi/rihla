@@ -102,7 +102,6 @@ export interface City {
   name: L10n;
   tagline: L10n;
   emoji: string;
-  /** Gradient used for the city's cover. */
   /** Ticket code, like an airport's: IST. */
   code: string;
   center: { lat: number; lng: number };
@@ -111,6 +110,30 @@ export interface City {
   places: Place[];
   /** Things to do. They don't count towards finishing the city. */
   activities?: Activity[];
+  /** What the trip planner needs to know. Without it a city can't be planned yet. */
+  planning?: CityPlanning;
+}
+
+/** The moment of the day something belongs to. */
+export type DayMoment = 'fajr' | 'morning' | 'jumuah' | 'sunset' | 'evening';
+
+export interface PlanHint {
+  /** Weekdays it is closed (0 = Sunday). */
+  closed?: number[];
+  /** The only weekdays it happens. */
+  only?: number[];
+  /** The only months it happens or is worth it (1 = January). */
+  months?: number[];
+  ramadan?: boolean;
+  when?: DayMoment;
+  /** Reached by a long ferry ride. */
+  island?: boolean;
+}
+
+export interface CityPlanning {
+  /** Place ids, most iconic first. */
+  highlights: string[];
+  hints: Record<string, PlanHint>;
 }
 
 export interface Country {

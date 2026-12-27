@@ -3,6 +3,7 @@ import { CONFIG } from '@/config';
 import type { City } from '@/data/types';
 import { cityOfPlace, PLACES } from '@/data/world';
 import { playSound, vibrate } from '@/services/feedback';
+import type { TripPlan } from '@/services/planner';
 import { syncProgress } from '@/services/progressSync';
 import { useAuth } from './auth';
 import { adoptGuest, EMPTY, mergeProgress, type ProgressState } from './progressState';
@@ -19,6 +20,8 @@ interface ProgressCtx extends ProgressState {
   toggleVisit: (placeId: string) => void;
   setNote: (placeId: string, note: string) => void;
   startCity: (cityId: string) => void;
+  /** Save a trip plan, or delete it with null. */
+  setPlan: (plan: TripPlan | null) => void;
   cityStats: (city: City) => { done: number; total: number; pct: number };
   districtStats: (city: City, districtId: string) => { done: number; total: number };
   /** Things to do (separate from finishing the city). */
@@ -174,6 +177,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
           started: s.started[cityId] ? s.started : { ...s.started, [cityId]: new Date().toISOString() },
         }));
       },
+      setPlan: (plan) => commit((s) => ({ ...s, plan, planAt: new Date().toISOString() })),
       cityStats: (city) => {
         const total = city.places.length;
         const done = city.places.filter((p) => state.visits[p.id]).length;

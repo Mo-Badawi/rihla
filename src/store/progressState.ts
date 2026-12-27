@@ -1,4 +1,5 @@
 import { CITIES } from '@/data/world';
+import type { TripPlan } from '@/services/planner';
 
 export interface Visit {
   /** When the traveller checked in (ISO date). */
@@ -18,6 +19,9 @@ export interface ProgressState {
   completed: Record<string, string>;
   /** Last city the traveller worked on. */
   currentCityId: string | null;
+  /** The planned trip, and when it last changed (also when it was deleted). */
+  plan: TripPlan | null;
+  planAt: string;
   /** Everything before this was wiped by "Reset all progress". */
   resetAt: string;
   updatedAt: string;
@@ -29,6 +33,8 @@ export const EMPTY: ProgressState = {
   started: {},
   completed: {},
   currentCityId: null,
+  plan: null,
+  planAt: '',
   resetAt: '',
   updatedAt: '',
 };
@@ -72,6 +78,9 @@ export function mergeProgress(a: ProgressState, b: ProgressState): ProgressState
   for (const [id, at] of [...Object.entries(a.started), ...Object.entries(b.started)]) {
     if (at > resetAt && (!started[id] || at < started[id])) started[id] = at;
   }
+  // The plan is one thing: the last version wins as a whole.
+  const planned = a.planAt === b.planAt ? (JSON.stringify(a.plan) >= JSON.stringify(b.plan) ? a : b) : a.planAt > b.planAt ? a : b;
+  const keepPlan = planned.planAt > resetAt;
   const newest = a.updatedAt >= b.updatedAt ? a : b;
   return withCompleted({
     visits,
@@ -79,13 +88,16 @@ export function mergeProgress(a: ProgressState, b: ProgressState): ProgressState
     started,
     completed: { ...b.completed, ...a.completed },
     currentCityId: newest.currentCityId ?? a.currentCityId ?? b.currentCityId,
+    plan: keepPlan ? planned.plan : null,
+    planAt: keepPlan ? planned.planAt : '',
     resetAt,
     updatedAt: later(a.updatedAt, b.updatedAt),
   });
 }
 
 /** Add what a guest did on this device to their account. A guest never removes anything from it. */
-export const adoptGuest = (account: ProgressState, guest: ProgressState) => mergeProgress(account, { ...guest, removed: {}, resetAt: '' });
+export const adoptGuest = (account: ProgressState, guest: ProgressState) =>
+  mergeProgress(account, { ...guest, removed: {}, resetAt: '', planAt: guest.plan ? guest.planAt : '' });
 
 /** The same text for the same progress, whatever the key order. */
 export const fingerprint = (s: ProgressState) =>

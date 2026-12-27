@@ -70,6 +70,7 @@ export function ThemeToggle() {
 
 export const NAV = [
   { name: 'journey', label: 'tabJourney', icon: ['compass', 'compass-outline'] },
+  { name: 'plan', label: 'tabPlan', icon: ['calendar', 'calendar-outline'] },
   { name: 'passport', label: 'tabPassport', icon: ['book', 'book-outline'] },
   { name: 'settings', label: 'tabSettings', icon: ['options', 'options-outline'] },
 ] as const;

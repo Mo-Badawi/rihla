@@ -2,6 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { ActivitiesView } from '@/components/ActivitiesView';
+import { shortName } from '@/components/format';
 import { CityMap } from '@/components/map/CityMap';
 import { CheckButton, PlaceCard } from '@/components/PlaceCard';
 import { AppBar, Cover, Screen, ThemeToggle } from '@/components/Screen';
@@ -101,10 +102,7 @@ export default function CityScreen() {
   const stops: LineStop[] = city.districts.map((d, i) => ({
     id: d.id,
     emoji: d.emoji,
-    label: l(d.name)
-      .split(/[:：]/)[0]
-      .split(/,|&|،| ve | و/)[0]
-      .trim(),
+    label: shortName(l(d.name)),
     done: dStats[i].done,
     total: dStats[i].total,
     state: isComplete(i) ? 'completed' : i === currentIdx ? 'current' : 'open',
@@ -142,6 +140,15 @@ export default function CityScreen() {
             {t('placesVisited')}: {stats.done}/{stats.total}
           </Txt>
         </View>
+        {city.planning && (
+          <Button
+            title={t(progress.plan ? 'planOpen' : 'planTitle')}
+            icon="calendar"
+            kind="accent"
+            onPress={() => router.navigate('/plan')}
+            style={{ alignSelf: 'flex-start' }}
+          />
+        )}
       </Cover>
 
       {!!city.activities?.length && (

@@ -26,6 +26,34 @@ function Field({ label, value }: { label: string; value: string }) {
   );
 }
 
+/** The way into the trip plan: an invitation at first, then the next stop. */
+function PlanCard() {
+  const { t, l } = useSettings();
+  const { plan, visits } = useProgress();
+  const stops = plan?.legs.flatMap((leg) => leg.days.flatMap((d, i) => d.stops.map((id) => ({ day: i + 1, place: PLACES[id] })))) ?? [];
+  const next = stops.find((s) => s.place && !visits[s.place.id]);
+  const title = !plan ? t('planTitle') : next ? l(next.place.name) : t('planAllDone');
+  return (
+    <Bouncy onPress={() => router.navigate('/plan')} accessibilityLabel={t(plan ? 'planOpen' : 'planTitle')}>
+      <Row gap={16} style={{ backgroundColor: BRAND.saffron, borderRadius: 20, padding: 20 }}>
+        <Stamp emoji="🗓️" size="md" tone="primary" />
+        <View style={{ flex: 1, gap: 2 }}>
+          {next && (
+            <Txt variant="label" color={BRAND.ink}>
+              {t('planNext')} · {t('planDayN', { n: next.day })}
+            </Txt>
+          )}
+          <Txt variant="title" color={BRAND.ink}>
+            {title}
+          </Txt>
+          {!plan && <Txt color={BRAND.ink}>{t('planSub')}</Txt>}
+        </View>
+        <Icon name="arrow-forward" size={26} color={BRAND.ink} />
+      </Row>
+    </Bouncy>
+  );
+}
+
 export default function Journey() {
   const { t, l, colors, isRTL, flip } = useSettings();
   const { session } = useAuth();
@@ -109,6 +137,8 @@ export default function Journey() {
           </View>
         }
       />
+
+      <PlanCard />
 
       <Board
         items={[

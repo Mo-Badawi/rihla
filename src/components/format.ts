@@ -1,4 +1,4 @@
-import type { ActivityCategory, PlaceCategory } from '@/data/types';
+import type { ActivityCategory, Lang, PlaceCategory } from '@/data/types';
 import type { StringKey } from '@/i18n/strings';
 import type { ToneName } from '@/theme/colors';
 import type { IconName } from './ui';
@@ -38,6 +38,30 @@ export const ACTIVITY_EMOJI: Record<ActivityCategory, string> = {
 
 /** "Free", "$", "$$", "$$$". */
 export const priceLabel = (price: number, free: string) => (price === 0 ? free : '$'.repeat(price));
+
+/** "2 days", with Arabic's own forms for one, two, 3–10 and more. */
+export function daysLabel(n: number, lang: Lang): string {
+  if (lang === 'tr') return `${n} gün`;
+  if (lang === 'ar') return n === 1 ? 'يوم واحد' : n === 2 ? 'يومان' : n <= 10 ? `${n} أيام` : `${n} يومًا`;
+  return n === 1 ? '1 day' : `${n} days`;
+}
+
+/** Date in the traveller's language, always with 0–9 digits like the rest of the app. */
+export const formatDate = (d: Date, lang: Lang, o: Intl.DateTimeFormatOptions) =>
+  d.toLocaleDateString(lang === 'ar' ? 'ar-u-nu-latn' : lang === 'tr' ? 'tr-TR' : 'en-GB', o);
+
+/** 570 → "09:30". Rounded to five minutes: these are estimates. */
+export function clock(min: number): string {
+  const r = Math.round(min / 5) * 5;
+  return `${String(Math.floor(r / 60)).padStart(2, '0')}:${String(r % 60).padStart(2, '0')}`;
+}
+
+/** "Sultanahmet & Eminönü" → "Sultanahmet". */
+export const shortName = (name: string) =>
+  name
+    .split(/[:：]/)[0]
+    .split(/,|&|،| ve | و/)[0]
+    .trim();
 
 type T = (k: StringKey, p?: Record<string, string | number>) => string;
 

@@ -1,15 +1,16 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
 import { Linking, View } from 'react-native';
-import { ACTIVITY_EMOJI, CATEGORY_ICON, CATEGORY_TONE, clock, formatDate, formatMinutes, priceLabel, shortName } from '@/components/format';
+import { CATEGORY_ICON, CATEGORY_TONE, clock, formatDate, formatMinutes, interestEmoji, priceLabel, shortName } from '@/components/format';
 import { Grid, Split, useWide } from '@/components/layout';
 import { CityMap } from '@/components/map/CityMap';
 import { CheckButton } from '@/components/PlaceCard';
 import { Bouncy, BRAND, Button, Card, Icon, Pill, ProgressBar, Row, Ticket, Txt, type IconName } from '@/components/ui';
+import { isTaste, TASTES } from '@/data/tastes';
 import type { City, Place } from '@/data/types';
 import { PLACES } from '@/data/world';
 import { distanceKm } from '@/services/geo';
-import { dateOfDay, isRamadan, swapStop, timeDay, toISODate, type TimedStop, type TripPlan } from '@/services/planner';
+import { dateOfDay, isRamadan, missingFrom, swapStop, timeDay, toISODate, type TimedStop, type TripPlan } from '@/services/planner';
 import { useProgress } from '@/store/progress';
 import { useSettings } from '@/store/settings';
 import { tone as toneOf } from '@/theme/colors';
@@ -55,7 +56,12 @@ export function PlanView({ city, plan, onEdit }: { city: City; plan: TripPlan; o
   });
   const [confirming, setConfirming] = useState(false);
   const [stuck, setStuck] = useState<string | null>(null);
-  const missing = plan.interests.filter((c) => !planned.some((p) => p.category === c));
+  const missing = missingFrom(city, plan, planned);
+  const named = (season: boolean) =>
+    missing
+      .filter((m) => m.season === season)
+      .map(({ interest: i }) => (isTaste(i) ? l(TASTES[i].name) : t(`cat_${i}`)))
+      .join(lang === 'ar' ? '، ' : ', ');
 
   const stops = days[day] ?? [];
   const date = dateOfDay(plan.startDate, day);
@@ -100,10 +106,10 @@ export function PlanView({ city, plan, onEdit }: { city: City; plan: TripPlan; o
               ? t('planAllDone')
               : `${t('planStops')}: ${t('ofTotal', { done: doneCount, total: planned.length })}`}
           </Txt>
-          <Row gap={4}>
+          <Row gap={4} style={{ flexWrap: 'wrap', flexShrink: 1 }}>
             {plan.interests.map((c) => (
               <Txt key={c} style={{ fontSize: 20, lineHeight: 26 }}>
-                {ACTIVITY_EMOJI[c]}
+                {interestEmoji(c)}
               </Txt>
             ))}
           </Row>
@@ -113,11 +119,13 @@ export function PlanView({ city, plan, onEdit }: { city: City; plan: TripPlan; o
           tone={planned.length > 0 && doneCount === planned.length ? 'good' : 'brand'}
           height={18}
         />
-        {missing.length > 0 && (
-          <Txt variant="small" dim>
-            {t('planMissing', { list: missing.map((c) => t(`cat_${c}`)).join(lang === 'ar' ? '، ' : ', ') })}
-          </Txt>
-        )}
+        {[named(false) && t('planMissing', { list: named(false) }), named(true) && t(plan.startDate ? 'planOffSeason' : 'planNeedsDate', { list: named(true) })]
+          .filter(Boolean)
+          .map((line) => (
+            <Txt key={line} variant="small" dim>
+              {line}
+            </Txt>
+          ))}
       </Card>
 
       {/* One ticket per day */}

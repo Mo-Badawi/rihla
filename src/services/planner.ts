@@ -10,6 +10,7 @@
  * Works on the device, no server. It plans one city; a trip is a list of
  * cities (`legs`), so a journey through several cities is one call per leg.
  */
+import { isTaste, matches, type Interest, type TasteGroup } from '@/data/tastes';
 import type { ActivityCategory, City, DayMoment, Place, PlaceCategory, PlanHint } from '@/data/types';
 import { distanceKm, type LatLng } from './geo';
 
@@ -18,7 +19,7 @@ export type Pace = 'relaxed' | 'balanced' | 'full';
 export interface TripPlan {
   /** Local date `YYYY-MM-DD`; null = not decided yet. */
   startDate: string | null;
-  interests: ActivityCategory[];
+  interests: Interest[];
   pace: Pace;
   /** One leg per city, in travel order. */
   legs: { cityId: string; days: { stops: string[] }[] }[];
@@ -62,8 +63,9 @@ const CLOSES: Partial<Record<PlaceCategory | ActivityCategory, number>> = {
   calm: 1200,
 };
 
-/** Places that suit someone who likes this kind of activity. */
-const RELATED: Record<ActivityCategory, PlaceCategory[]> = {
+/** Places that suit someone who likes a whole group. */
+const RELATED: Record<TasteGroup, PlaceCategory[]> = {
+  history: [],
   adrenaline: [],
   water: ['experience'],
   outdoors: ['nature', 'viewpoint'],
@@ -253,10 +255,10 @@ function tidy(city: City, order: Place[]): Place[] {
 
 /* ─────────────────────────── Choosing ─────────────────────────── */
 
-function scorer(city: City, interests: ActivityCategory[], days: number) {
+function scorer(city: City, interests: Interest[], days: number) {
   const rank = new Map(city.planning?.highlights.map((id, i) => [id, i]));
-  const liked = new Set<string>(interests);
-  const related = new Set<string>(interests.flatMap((i) => RELATED[i]));
+  const related = new Set<string>(interests.flatMap((i) => (isTaste(i) ? [] : RELATED[i])));
+  const liked = (p: Place) => interests.some((i) => matches(city, i, p));
 
   /** How much this traveller would want it, whatever the day. */
   const want = (p: Place): number => {
@@ -265,13 +267,13 @@ function scorer(city: City, interests: ActivityCategory[], days: number) {
       // Only there for a few weeks a year: being here right now is worth a lot.
       const rare = h?.ramadan || h?.months?.length === 1 ? 45 : 0;
       const extra = (p.must ? 30 : p.gem ? 5 : 0) + rare;
-      return (liked.has(p.category) ? 78 : interests.length ? 14 : 45) + extra;
+      return (liked(p) ? 78 : interests.length ? 14 : 45) + extra;
     }
     const r = rank.get(p.id);
     const base = r !== undefined ? 130 - r * 3 : p.must ? 58 : p.gem ? 30 : 34;
     // A five-minute look isn't worth a place in the plan, and churches are never suggested on their own.
-    if (r === undefined && (p.minutes < 20 || p.category === 'church')) return -200;
-    return base + (related.has(p.category) ? 18 : 0);
+    if (r === undefined && !liked(p) && (p.minutes < 20 || p.category === 'church')) return -200;
+    return base + (liked(p) ? 42 : related.has(p.category) ? 18 : 0);
   };
 
   /** Worth of adding `p` to a day that already has `day` (and the trip has `all`). */
@@ -289,7 +291,7 @@ function scorer(city: City, interests: ActivityCategory[], days: number) {
 export interface PlanRequest {
   days: number;
   startDate: string | null;
-  interests: ActivityCategory[];
+  interests: Interest[];
   pace: Pace;
   /** Already visited, or not wanted. */
   exclude?: (id: string) => boolean;
@@ -345,11 +347,12 @@ export function planCity(city: City, { days, startDate, interests, pace, exclude
 
   // 1. A place for every favourite, as long as they leave room for the icons.
   let seeds = Math.max(1, Math.round(days * PACE[pace].stops * 0.4));
-  for (const c of interests) {
+  for (const i of interests) {
     if (seeds <= 0) break;
+    if (plan.flat().some((p) => matches(city, i, p))) continue;
     if (
       addBest(
-        pool.filter((p) => p.kind === 'activity' && p.category === c),
+        pool.filter((p) => matches(city, i, p)),
         -Infinity,
       )
     )
@@ -406,6 +409,18 @@ export function planCity(city: City, { days, startDate, interests, pace, exclude
     plan.sort((a, b) => shine(b) - shine(a));
   }
   return plan.map((day) => ({ stops: day.map((p) => p.id) }));
+}
+
+/** Favourites a plan has nothing for, and whether other dates (or any date) would change that. */
+export function missingFrom(city: City, plan: TripPlan, planned: Place[]): { interest: Interest; season: boolean }[] {
+  const days = plan.legs[0].days.map((_, d) => dateOfDay(plan.startDate, d));
+  const all = [...city.places, ...(city.activities ?? [])];
+  return plan.interests
+    .filter((i) => !planned.some((p) => matches(city, i, p)))
+    .map((interest) => ({
+      interest,
+      season: !all.some((p) => matches(city, interest, p) && days.some((d) => openOn(city.planning?.hints[p.id] ?? {}, d))),
+    }));
 }
 
 /** The timetable of a planned day. */

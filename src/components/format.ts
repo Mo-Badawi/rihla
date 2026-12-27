@@ -1,4 +1,5 @@
 import type { ActivityCategory, Lang, PlaceCategory } from '@/data/types';
+import { isTaste, TASTES, type Interest, type TasteGroup } from '@/data/tastes';
 import type { StringKey } from '@/i18n/strings';
 import type { ToneName } from '@/theme/colors';
 import type { IconName } from './ui';
@@ -25,7 +26,8 @@ export const CATEGORY_ICON: Record<PlaceCategory | ActivityCategory, IconName> =
   spiritual: 'heart',
 };
 
-export const ACTIVITY_EMOJI: Record<ActivityCategory, string> = {
+export const ACTIVITY_EMOJI: Record<TasteGroup, string> = {
+  history: '🏛️',
   adrenaline: '⚡',
   water: '🌊',
   outdoors: '🥾',
@@ -35,6 +37,8 @@ export const ACTIVITY_EMOJI: Record<ActivityCategory, string> = {
   calm: '🍃',
   spiritual: '🕌',
 };
+
+export const interestEmoji = (i: Interest) => (isTaste(i) ? TASTES[i].emoji : ACTIVITY_EMOJI[i]);
 
 /** "Free", "$", "$$", "$$$". */
 export const priceLabel = (price: number, free: string) => (price === 0 ? free : '$'.repeat(price));

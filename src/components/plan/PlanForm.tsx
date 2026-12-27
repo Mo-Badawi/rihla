@@ -1,9 +1,10 @@
 import { useState, type ReactNode } from 'react';
 import { View } from 'react-native';
-import { ACTIVITY_EMOJI, daysLabel, formatDate } from '@/components/format';
+import { ACTIVITY_EMOJI, daysLabel, formatDate, interestEmoji } from '@/components/format';
 import { Grid, Split } from '@/components/layout';
 import { Barcode, Bouncy, BRAND, Button, Chip, Icon, IconButton, Row, Segmented, Stamp, Ticket, Txt } from '@/components/ui';
-import { ACTIVITY_CATEGORIES, type ActivityCategory, type City } from '@/data/types';
+import { TASTE_GROUPS, TASTES, tastesOf, type Interest, type TasteGroup } from '@/data/tastes';
+import type { City } from '@/data/types';
 import { dateOfDay, MAX_DAYS, planCity, toISODate, type Pace, type TripPlan } from '@/services/planner';
 import { playSound, vibrate } from '@/services/feedback';
 import { useProgress } from '@/store/progress';
@@ -24,6 +25,58 @@ function Question({ title, note, children }: { title: string; note?: string; chi
   );
 }
 
+/** One group: tap it for all of it, then narrow it down to exactly what you like. */
+function TasteCard({ group, interests, onChange }: { group: TasteGroup; interests: Interest[]; onChange: (next: Interest[]) => void }) {
+  const { t, l, isRTL, colors } = useSettings();
+  const tastes = tastesOf(group);
+  const whole = interests.includes(group);
+  const picked = tastes.filter((id) => interests.includes(id));
+  const on = whole || picked.length > 0;
+  const others = interests.filter((i) => i !== group && !tastes.some((id) => id === i));
+  return (
+    <View style={{ flexGrow: 1, borderRadius: 20, backgroundColor: on ? BRAND.saffron : colors.surface }}>
+      <Bouncy
+        onPress={() => onChange(on ? others : [...others, group])}
+        accessibilityLabel={t(`cat_${group}`)}
+        accessibilityState={{ selected: on }}
+        style={{ padding: 14 }}
+      >
+        <Row gap={14}>
+          <Stamp emoji={ACTIVITY_EMOJI[group]} size="md" />
+          <View style={{ flex: 1, gap: 2 }}>
+            <Txt variant="h3" color={on ? BRAND.ink : colors.text}>
+              {t(`cat_${group}`)}
+            </Txt>
+            <Txt variant="small" color={on ? BRAND.ink : colors.textDim}>
+              {on ? t('planNarrow') : tastes.map((id) => l(TASTES[id].name)).join(isRTL ? '، ' : ', ')}
+            </Txt>
+          </View>
+          <Icon name={on ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={on ? BRAND.ink : colors.border} />
+        </Row>
+      </Bouncy>
+      {on && (
+        <Row gap={7} style={{ flexWrap: 'wrap', paddingHorizontal: 14, paddingBottom: 14 }}>
+          <Chip label={t('planAnything')} active={whole} onPress={() => onChange([...others, group])} />
+          {tastes.map((id) => {
+            const active = picked.includes(id);
+            const rest = active ? picked.filter((x) => x !== id) : [...picked, id];
+            // Nothing specific left means everything again.
+            return (
+              <Chip
+                key={id}
+                emoji={TASTES[id].emoji}
+                label={l(TASTES[id].name)}
+                active={active}
+                onPress={() => onChange([...others, ...(rest.length ? rest : [group])])}
+              />
+            );
+          })}
+        </Row>
+      )}
+    </View>
+  );
+}
+
 /** The questions: how long, when, what you love, and how busy. */
 export function PlanForm({ city, onDone, onCancel }: { city: City; onDone: () => void; onCancel?: () => void }) {
   const { t, l, lang, colors, flip, sound, haptics } = useSettings();
@@ -34,11 +87,9 @@ export function PlanForm({ city, onDone, onCancel }: { city: City; onDone: () =>
   // A start in the past is no use for a new plan.
   const [start, setStart] = useState<string | null>(plan?.startDate && plan.startDate >= today ? plan.startDate : null);
   const [picking, setPicking] = useState(!!start && start !== today && start !== tomorrow);
-  const [interests, setInterests] = useState<ActivityCategory[]>(plan?.interests ?? []);
+  const [interests, setInterests] = useState<Interest[]>(plan?.interests ?? []);
   const [pace, setPace] = useState<Pace>(plan?.pace ?? 'balanced');
   const [busy, setBusy] = useState(false);
-
-  const toggle = (c: ActivityCategory) => setInterests((xs) => (xs.includes(c) ? xs.filter((x) => x !== c) : [...xs, c]));
 
   const build = () => {
     setBusy(true);
@@ -115,35 +166,10 @@ export function PlanForm({ city, onDone, onCancel }: { city: City; onDone: () =>
           </Grid>
 
           <Question title={t('planLove')} note={t('planLoveNote')}>
-            <Grid min={158} max={4} gap={10}>
-              {ACTIVITY_CATEGORIES.map((c) => {
-                const on = interests.includes(c);
-                return (
-                  <Bouncy
-                    key={c}
-                    onPress={() => toggle(c)}
-                    accessibilityLabel={t(`cat_${c}`)}
-                    accessibilityState={{ selected: on }}
-                    style={{
-                      flexGrow: 1,
-                      minHeight: 124,
-                      borderRadius: 20,
-                      padding: 14,
-                      gap: 10,
-                      justifyContent: 'space-between',
-                      backgroundColor: on ? BRAND.saffron : colors.surface,
-                    }}
-                  >
-                    <Row style={{ justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                      <Stamp emoji={ACTIVITY_EMOJI[c]} size="md" />
-                      <Icon name={on ? 'checkmark-circle' : 'ellipse-outline'} size={24} color={on ? BRAND.ink : colors.border} />
-                    </Row>
-                    <Txt variant="h3" color={on ? BRAND.ink : colors.text}>
-                      {t(`cat_${c}`)}
-                    </Txt>
-                  </Bouncy>
-                );
-              })}
+            <Grid min={330} max={3} gap={10}>
+              {TASTE_GROUPS.map((g) => (
+                <TasteCard key={g} group={g} interests={interests} onChange={setInterests} />
+              ))}
             </Grid>
           </Question>
 
@@ -175,7 +201,7 @@ export function PlanForm({ city, onDone, onCancel }: { city: City; onDone: () =>
               {interests.length > 0 && (
                 <View style={{ flexDirection: flip ? 'row-reverse' : 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
                   {interests.map((c) => (
-                    <Stamp key={c} emoji={ACTIVITY_EMOJI[c]} size="sm" />
+                    <Stamp key={c} emoji={interestEmoji(c)} size="sm" />
                   ))}
                 </View>
               )}

@@ -25,7 +25,7 @@ First stop: **Istanbul**, with **117 places in 12 districts** (71 of them hidden
 | 🌓 **Themes** | System / Light / Dark (cool mist by day, night-flight navy). Quick toggle in the top bar. |
 | 🔊 **Interactive** | Original sound effects (check, uncheck, district done, city fanfare, journey start), haptics, bouncy buttons, confetti. |
 | 📘 **Passport** | Stats, city stamps, 10 achievements, recent check-ins, your own notes ("memories") per place. |
-| 🗓️ **Trip planner** | Enter your days, start date, favorite categories and pace, and get a day-by-day plan: favorites first, then the most iconic places, grouped by area. It respects closing days, seasons, Fridays, Ramadan, travel time and lunch. Swap or remove any stop, see each day on the map. Runs on the device (`src/services/planner.ts`). |
+| 🗓️ **Trip planner** | Enter your days, start date, what you love (nine groups broken down into 33 specific tastes, `src/data/tastes.ts`) and pace, and get a day-by-day plan: favorites first, then the most iconic places, grouped by area. It respects closing days, seasons, Fridays, Ramadan, travel time and lunch. Swap or remove any stop, see each day on the map. Runs on the device (`src/services/planner.ts`). |
 | 👤 **Accounts** | Sign up / sign in / forgot password, **skippable**. Runs on Firebase once a project is configured, on the device until then (see below). |
 
 ## Run it

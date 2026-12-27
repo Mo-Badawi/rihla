@@ -9,6 +9,8 @@
  * registering it in `world.ts`.
  */
 
+import type { TasteId } from './tastes';
+
 export type Lang = 'en' | 'ar' | 'tr';
 
 /** A string translated to every supported language. */
@@ -134,6 +136,8 @@ export interface CityPlanning {
   /** Place ids, most iconic first. */
   highlights: string[];
   hints: Record<string, PlanHint>;
+  /** Ids of the things that belong to a specific taste (kinds of places match on their own). */
+  tastes: Partial<Record<TasteId, string[]>>;
 }
 
 export interface Country {
